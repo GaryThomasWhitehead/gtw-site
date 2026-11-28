@@ -1,909 +1,110 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { track } from "@vercel/analytics";
-import MoreMenu from "@/components/MoreMenu";
+import type { Metadata } from "next";
 import PayPalDonation from "@/components/PayPalDonation";
+import styles from "./home.module.css";
+
+export const metadata: Metadata = {
+  title: "Gary Thomas Whitehead | Books, Music & Art",
+  description: "Books, original music, and paintings by Gary Thomas Whitehead. Explore The Sent Son, What's That Love Do?, and 9/11 at 25: A Critical Audit.",
+};
+
+const books = [
+  {
+    title: "The Sent Son",
+    subtitle: "A Biblical Perspective on Jesus as Mediator and Divine Sonship",
+    category: "Faith & reflection", cover: "/Cover.png",
+    description: "A scriptural study of Jesus as mediator and divine Son, shaped by years of prayer, study, and reflection. Written for personal reading, Bible studies, and small groups.",
+    links: [
+      { label: "Paperback", href: "https://www.amazon.com/dp/B0G4KJHKK6" },
+      { label: "Kindle", href: "https://www.amazon.com/dp/B0G4NQ1SF3" },
+      { label: "Read a sample", href: "/Part%20of%20Chapter%201.pdf" },
+    ],
+  },
+  {
+    title: "What's That Love Do?", subtitle: "A Whispering Woods Sing-Along Story",
+    category: "Children & families", cover: "/books/whats-that-love-do.jpg",
+    description: "A warmly illustrated story for ages 4-8 about kindness, honesty, patience, forgiveness, and friendship. Read, listen, and sing along as the friends of Whispering Woods discover the courage to care.",
+    links: [
+      { label: "Buy on Amazon", href: "https://www.amazon.com/dp/B0HCMWHW11" },
+      { label: "Listen to the sing-along", href: "https://open.spotify.com/album/5DppSTbhNwBYbM7G3OFGZF" },
+    ],
+  },
+  {
+    title: "9/11 at 25: A Critical Audit",
+    subtitle: "What the Evidence Establishes, What It Does Not, and What Remains Unresolved",
+    category: "Research & inquiry", cover: "/books/911-at-25.png",
+    description: "A twenty-fifth anniversary examination of the evidence, its limitations, competing claims, and unresolved questions surrounding September 11.",
+    links: [{ label: "Buy on Amazon", href: "https://www.amazon.com/dp/B0HJTN8SS2" }],
+  },
+];
 
 export default function Home() {
-  const [visits, setVisits] = useState<number | null>(null);
-
-  // Simple public visitor counter (total visits, not unique people)
-  useEffect(() => {
-    async function incrementVisitorCounter() {
-      try {
-        // namespace: garythomaswhitehead-com, key: home
-        const res = await fetch(
-          "https://api.countapi.xyz/hit/garythomaswhitehead-com/home"
-        );
-        const data = await res.json();
-        if (typeof data.value === "number") {
-          setVisits(data.value);
-        }
-      } catch (err) {
-        console.error("Visitor counter error", err);
-      }
-    }
-
-    incrementVisitorCounter();
-  }, []);
-
   return (
-    <main
-      style={{
-        maxWidth: "1360px",
-        margin: "0 auto",
-        padding: "24px 32px",
-        fontFamily: '"Georgia", "Times New Roman", serif',
-        color: "#111",
-        backgroundColor: "#faf9f6",
-        lineHeight: 1.6,
-      }}
-    >
-      {/* ====== HEADER (HOME HERO MUST STAY ORIGINAL) ====== */}
-      <header
-        className="hero"
-        style={{
-          backgroundImage: "url('/new.jpg')", // ✅ restore original home hero
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          minHeight: "260px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "24px",
-          borderRadius: "12px",
-          marginBottom: 40,
-        }}
-      >
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "72px auto",
-            gap: "16px",
-            alignItems: "center",
-            background: "rgba(0,0,0,.55)",
-            color: "#fff",
-            padding: "12px 16px",
-            borderRadius: "9999px",
-          }}
-        >
-          <img
-            src="/Gary.png"
-            alt="Gary Thomas Whitehead"
-            style={{
-              width: "72px",
-              height: "72px",
-              borderRadius: "50%",
-              objectFit: "cover",
-              border: "2px solid #fff",
-            }}
-            loading="lazy"
-          />
-          <div>
-            <div style={{ fontSize: "18px", opacity: 0.9 }}>
-              GARY THOMAS WHITEHEAD
-            </div>
-            <div style={{ fontSize: "14px", opacity: 0.8 }}>
-              Author • Songwriter • Painter
-            </div>
-          </div>
-        </div>
+    <div className={styles.page}>
+      <a className={styles.skipLink} href="#main">Skip to content</a>
+      <header className={styles.header}>
+        <a className={styles.brand} href="#home">Gary Thomas Whitehead<span>Author / Songwriter / Painter</span></a>
+        <nav aria-label="Main navigation">
+          <a href="#books">Books</a><a href="#about">About</a><a href="#music">Music</a><a href="#art">Art</a><a href="#contact">Contact</a>
+          <a className={styles.pokerLink} href="https://www.getfeltedpoker.com" target="_blank" rel="noopener noreferrer">Get Felted Poker</a>
+        </nav>
       </header>
-
-      {/* ====== CUSTOM SONGS & MUSIC VIDEOS ====== */}
-      <section
-        aria-labelledby="custom-songs"
-        style={{
-          marginTop: 0,
-          background: "#fff",
-          borderRadius: "12px",
-          padding: "20px",
-          border: "1px solid #eee",
-        }}
-      >
-        <h2
-          id="custom-songs"
-          style={{ fontSize: 14, color: "#7a7a7a", letterSpacing: ".08em" }}
-        >
-          CUSTOM SONGS &amp; MUSIC VIDEOS
-        </h2>
-
-        <h3 style={{ fontSize: 34, margin: "8px 0 12px", lineHeight: 1.15 }}>
-          Sweetly Sentimental songs for any occasion — and a{" "}
-          <span style={{ color: "#b57b17" }}>Photo Music Video</span> most
-          services don’t offer
-        </h3>
-
-        <p style={{ marginTop: 0, marginBottom: 14, maxWidth: 980 }}>
-          Many custom song services deliver audio only. I can also create a{" "}
-          <strong>personalized Photo Music Video</strong> where your pictures
-          play beautifully as the song plays — turning your story into a
-          keepsake you can share forever.
-        </p>
-
-        <ul
-          style={{
-            marginTop: 0,
-            marginBottom: 16,
-            paddingLeft: 18,
-            lineHeight: 1.7,
-          }}
-        >
-          <li>
-            <strong>Custom Song:</strong> birthdays, anniversaries, weddings,
-            memorials, graduations, faith inspiration, and more
-          </li>
-          <li>
-            <strong>Photo Music Video:</strong> your photos + your song, edited
-            into a heartfelt video presentation
-          </li>
-          <li>
-            <strong>Fast communication:</strong> I’ll confirm details so the
-            lyrics fit your story
-          </li>
-        </ul>
-
-        {/* ✅ SWEETLY SENTIMENTAL VIDEO (NEW) */}
-        <div
-          style={{
-            borderRadius: "12px",
-            overflow: "hidden",
-            border: "1px solid #eee",
-            background: "#000",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-            marginBottom: 12,
-            maxWidth: 980,
-          }}
-        >
-          <video
-            controls
-            preload="metadata"
-            style={{ width: "100%", height: "auto", display: "block" }}
-          >
-            {/* ✅ file is: public/videos/sweetly_sentimental.mp4 */}
-            <source src="/videos/sweetly_sentimental.mp4" type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        </div>
-
-        {/* ✅ BRAND POSITIONING */}
-        <div
-          style={{
-            borderRadius: "12px",
-            border: "1px solid rgba(0,0,0,0.08)",
-            background: "rgba(245,242,236,0.75)",
-            padding: "14px 14px",
-            marginBottom: 14,
-            maxWidth: 980,
-          }}
-        >
-          <div
-            style={{
-              fontWeight: 900,
-              fontSize: 13,
-              letterSpacing: ".08em",
-              color: "rgba(0,0,0,0.65)",
-            }}
-          >
-            🎼 BRAND POSITIONING
+      <main id="main">
+        <section className={styles.hero} id="home" aria-labelledby="title">
+          <img className={styles.heroImage} src="/new.jpg" alt="" fetchPriority="high" />
+          <div className={styles.heroContent}>
+            <p className={styles.eyebrow}>Books / Music / Art</p>
+            <h1 id="title">Gary Thomas<br />Whitehead</h1>
+            <p>Stories, songs, and paintings shaped by faith, curiosity, and connection.</p>
+            <a className={styles.primaryLink} href="#books">Explore the books</a>
           </div>
-
-          <div style={{ marginTop: 8, fontWeight: 700, lineHeight: 1.7 }}>
-            Every song begins with lyrics personally written by{" "}
-            <strong>Gary Thomas Whitehead</strong> — a published songwriter and
-            storyteller. Music and vocals are then{" "}
-            <strong>artist-directed</strong> using advanced AI production tools
-            to deliver polished, emotionally powerful recordings.
+        </section>
+        <section className={styles.section} id="books" aria-labelledby="books-title">
+          <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>The bookshelf</p><h2 id="books-title">Three books. A world of ideas.</h2></div><p>From spiritual reflection to family storytelling and thoughtful inquiry.</p></div>
+          <div className={styles.bookGrid}>{books.map((book) => (
+            <article className={styles.book} key={book.title}>
+              <div className={styles.cover}><img src={book.cover} alt={`${book.title} book cover`} loading="lazy" /></div>
+              <p className={styles.eyebrow}>{book.category}</p><h3>{book.title}</h3>
+              <p className={styles.subtitle}>{book.subtitle}</p><p>{book.description}</p>
+              <div className={styles.bookLinks}>{book.links.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</div>
+            </article>
+          ))}</div>
+        </section>
+        <section className={`${styles.section} ${styles.about}`} id="about" aria-labelledby="about-title">
+          <img src="/Gary.png" alt="Gary Thomas Whitehead" loading="lazy" />
+          <div><p className={styles.eyebrow}>Meet the author</p><h2 id="about-title">A creative life, in words, sound, and color.</h2>
+            <p>Gary Thomas Whitehead is an author, songwriter, and painter whose work explores faith, hope, and human connection. His creative practice moves between reflective writing, original music, and paintings inspired by the beauty around him.</p>
+            <p>His books bring that curiosity to different readers: a study of divine sonship, a read-and-sing-along story for families, and an examination of evidence and unanswered questions. Across every medium, his aim is to make meaningful work that invites people to pause, reflect, and connect.</p>
+            <a className={styles.textLink} href="mailto:garys_new_music@yahoo.com">Get in touch with Gary</a>
           </div>
-
-          <div
-            style={{
-              marginTop: 8,
-              fontSize: 14,
-              fontWeight: 700,
-              opacity: 0.85,
-            }}
-          >
-            Lyrics are personally written by a seasoned, published songwriter.
-            Music and vocals are produced using advanced AI tools — artist-
-            directed, edited, and quality-controlled to achieve radio-ready
-            results.
+        </section>
+        <section className={styles.section} id="music" aria-labelledby="music-title">
+          <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Original recordings</p><h2 id="music-title">Music with a story to tell.</h2></div><p>Listen to Gary&apos;s original songs of inspiration and storytelling.</p></div>
+          <iframe className={styles.player} title="Gary Whitehead on SoundCloud" height="300" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/user-747949669&auto_play=false&hide_related=true&show_comments=false&show_reposts=false" />
+          <div className={styles.platforms}>
+            <a href="https://soundcloud.com/user-747949669" target="_blank" rel="noopener noreferrer">SoundCloud</a>
+            <a href="https://www.youtube.com/channel/UC8sxDC0vLnUeR2VQmK3qyVg" target="_blank" rel="noopener noreferrer">YouTube</a>
+            <a href="https://www.facebook.com/people/Gary-Whiteheads-Latest-Song-Release/61556807271098/" target="_blank" rel="noopener noreferrer">Latest releases on Facebook</a>
           </div>
-        </div>
-
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <a
-            className="btn"
-            href="/custom-songs/order"
-            style={{
-              display: "inline-block",
-              padding: "10px 14px",
-              borderRadius: "10px",
-              fontWeight: 800,
-              textDecoration: "none",
-              background: "#b57b17",
-              color: "#fff",
-              boxShadow: "0 1px 0 rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.06)",
-            }}
-            onClick={() => track("CustomSongsOrderClick")}
-          >
-            Start My Song Request
-          </a>
-
-          <MoreMenu />
-        </div>
-      </section>
-
-      {/* ====== AUTHOR BIO ====== */}
-      <section
-        aria-labelledby="bio"
-        style={{
-          marginTop: 24,
-          background: "#fff",
-          borderRadius: "12px",
-          padding: "20px",
-          border: "1px solid #eee",
-        }}
-      >
-        <h2
-          id="bio"
-          style={{ fontSize: 14, color: "#7a7a7a", letterSpacing: ".08em" }}
-        >
-          AUTHOR BIO
-        </h2>
-        <h3 style={{ margin: "8px 0 12px", fontSize: 22, fontWeight: 700 }}>
-          Gary Thomas Whitehead
-        </h3>
-        <p style={{ lineHeight: 1.7, marginBottom: 12 }}>
-          Gary Thomas Whitehead is a multidisciplinary artist whose heart beats
-          through music, painting, and words of faith. As a Christian songwriter
-          and painter, Gary&apos;s work carries a single theme—the beauty of
-          divine connection. Whether through the strokes of a brush, the lyrics
-          of a song, or the pages of a book, he strives to awaken hope and
-          remind others that light always finds its way through.
-        </p>
-        <p style={{ lineHeight: 1.7, marginBottom: 12 }}>
-          His newest work,{" "}
-          <em>
-            The Sent Son: A Biblical Perspective on Jesus as Mediator and Divine
-            Sonship
-          </em>
-          , reflects years of reflection, prayer, and study. Gary writes in this
-          genre because faith has shaped every part of his life—and he believes
-          theology should feel alive, personal, and artful, not distant or
-          academic.
-        </p>
-        <p style={{ lineHeight: 1.7 }}>
-          A fun fact? When he&apos;s not painting or writing, Gary is often in
-          his home studio recording new melodies, with fresh canvases drying on
-          the walls around him.
-        </p>
-      </section>
-
-      {/* ====== NOT FOR SALE ====== */}
-      <section
-        aria-labelledby="not-for-sale"
-        style={{
-          marginTop: 24,
-          background: "#fff",
-          borderRadius: "12px",
-          padding: "20px",
-          border: "1px solid #eee",
-        }}
-      >
-        <h2
-          id="not-for-sale"
-          style={{ fontSize: 14, color: "#7a7a7a", letterSpacing: ".08em" }}
-        >
-          AWARENESS
-        </h2>
-
-        <h3 style={{ fontSize: 28, margin: "8px 0 16px" }}>Not for Sale</h3>
-
-        <p style={{ marginTop: 0, marginBottom: 10, lineHeight: 1.7 }}>
-          <strong>Human trafficking is real.</strong> It is happening now. And
-          it can be stopped.
-        </p>
-
-        <p style={{ marginTop: 0, marginBottom: 10, lineHeight: 1.7 }}>
-          <strong>Not for Sale</strong> was created to raise awareness and
-          support organizations that rescue victims of human and child
-          trafficking and help restore families.
-        </p>
-
-        <p style={{ marginTop: 0, marginBottom: 10, lineHeight: 1.7 }}>
-          Your donation helps fund rescue, protection, and recovery efforts for
-          those who need it most.
-        </p>
-
-        <p style={{ marginTop: 0, marginBottom: 16, lineHeight: 1.7 }}>
-          <strong>Human lives are not for sale.</strong>
-          <br />
-          <strong>Your action matters.</strong>
-        </p>
-
-        <div
-          style={{
-            borderRadius: "12px",
-            overflow: "hidden",
-            border: "1px solid #eee",
-            background: "#000",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-            marginBottom: 12,
-          }}
-        >
-          <video
-            controls
-            preload="metadata"
-            style={{ width: "100%", height: "auto", display: "block" }}
-          >
-            <source src="/videos/not-for-sale.mp4" type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        </div>
-
-        <div
-          className="linkRow"
-          style={{
-            marginTop: 4,
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 12,
-          }}
-        >
-          <a
-            className="btn"
-            href="https://square.link/u/nT8KgBJA"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: "inline-block",
-              padding: "10px 14px",
-              borderRadius: "10px",
-              fontWeight: 700,
-              textDecoration: "none",
-              background: "#111",
-              color: "#fff",
-              boxShadow: "0 1px 0 rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.06)",
-            }}
-            onClick={() => track("DonateClick", { campaign: "NotForSale" })}
-          >
-            Donate (Square)
-          </a>
-          <PayPalDonation />
-        </div>
-      </section>
-
-      {/* ====== BOOK ====== */}
-      <section
-        aria-labelledby="book"
-        style={{
-          marginTop: 24,
-          background: "#fff",
-          borderRadius: "12px",
-          padding: "20px",
-          border: "1px solid #eee",
-        }}
-      >
-        <h2
-          id="book"
-          style={{ fontSize: 14, color: "#7a7a7a", letterSpacing: ".08em" }}
-        >
-          BOOK
-        </h2>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "260px 1fr",
-            gap: "20px",
-          }}
-        >
-          <figure
-            className="bookCard"
-            style={{
-              borderRadius: "12px",
-              overflow: "hidden",
-              border: "1px solid #eee",
-              margin: 0,
-              background: "#fff",
-              padding: "12px",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-            }}
-          >
-            <img
-              src="/Cover.png"
-              alt="The Sent Son book cover"
-              style={{ width: "100%", height: "auto", display: "block" }}
-              loading="lazy"
-            />
-          </figure>
-
-          <div>
-            <h3 style={{ fontSize: 22, marginTop: 0, marginBottom: 8 }}>
-              The Sent Son — A Biblical Perspective on Jesus as Mediator and
-              Divine Sonship
-            </h3>
-            <ul
-              style={{
-                lineHeight: 1.7,
-                marginTop: 12,
-                marginBottom: 16,
-                paddingLeft: 18,
-              }}
-            >
-              <li>Author: Gary Thomas Whitehead</li>
-              <li>
-                Genre: Christian theology / spiritual reflection / Bible Study
-              </li>
-              <li>
-                An in-depth scriptural study on Jesus&apos; role as both
-                mediator and divine Son, written in a devotional, reflective
-                tone—ideal for church Bible studies and small groups.
-              </li>
-            </ul>
-
-            <p style={{ marginBottom: 16 }}>
-              <strong>Recommendation:</strong> The <em>Kindle edition</em> is
-              perfect for <strong>personal Bible study</strong>, while the{" "}
-              <em>paperback</em> works beautifully for both{" "}
-              <strong>personal and group study</strong> with its full layout and
-              space for notes.
-            </p>
-
-            <div
-              className="linkRow"
-              style={{
-                marginTop: 16,
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 12,
-              }}
-            >
-              <a
-                className="btn"
-                href="/Part%20of%20Chapter%201.pdf"
-                target="_blank"
-                rel="noopener"
-                style={{
-                  display: "inline-block",
-                  padding: "10px 14px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  background: "#111",
-                  color: "#fff",
-                  boxShadow:
-                    "0 1px 0 rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.06)",
-                }}
-              >
-                Read a Sample (PDF)
-              </a>
-
-              <a
-                className="btn"
-                href="mailto:garys_new_music@yahoo.com"
-                target="_blank"
-                rel="noopener"
-                style={{
-                  display: "inline-block",
-                  padding: "10px 14px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  background: "#333",
-                  color: "#fff",
-                  boxShadow:
-                    "0 1px 0 rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.06)",
-                }}
-              >
-                Email Gary
-              </a>
-
-              <a
-                className="btn"
-                href="https://x.com/Bookthesentson"
-                target="_blank"
-                rel="noopener"
-                style={{
-                  display: "inline-block",
-                  padding: "10px 14px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  background: "#000",
-                  color: "#fff",
-                  boxShadow:
-                    "0 1px 0 rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.06)",
-                }}
-              >
-                Follow @Bookthesentson on X
-              </a>
-
-              <a
-                className="btn"
-                href="https://www.amazon.com/dp/B0G4NQ1SF3"
-                target="_blank"
-                rel="noopener"
-                style={{
-                  display: "inline-block",
-                  padding: "10px 14px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  background: "#2563eb",
-                  color: "#fff",
-                  boxShadow:
-                    "0 1px 0 rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.06)",
-                }}
-                onClick={() => track("BookClick", { format: "Kindle" })}
-              >
-                Buy on Kindle (personal study)
-              </a>
-
-              <a
-                className="btn"
-                href="https://www.amazon.com/dp/B0G4KJHKK6"
-                target="_blank"
-                rel="noopener"
-                style={{
-                  display: "inline-block",
-                  padding: "10px 14px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  textDecoration: "none",
-                  background: "#b45309",
-                  color: "#fff",
-                  boxShadow:
-                    "0 1px 0 rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.06)",
-                }}
-                onClick={() => track("BookClick", { format: "Paperback" })}
-              >
-                Buy Paperback (personal &amp; group study)
-              </a>
-            </div>
+          <details className={styles.spotify}><summary>Listen on Spotify</summary><div className={styles.platforms}>
+            {["0Ffx93cnY4aH22LsxbNmPX", "2MhxbQJUh5pctqpUcpNg5o", "3sxMPsVrsSbsOEEmhdZosP", "6U1wxC6Wv6nUbBEGv3nhXN"].map((id, index) => <a href={`https://open.spotify.com/artist/${id}`} key={id} target="_blank" rel="noopener noreferrer">Artist collection {index + 1}</a>)}
+          </div></details>
+        </section>
+        <section className={styles.section} id="art" aria-labelledby="art-title">
+          <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Selected paintings</p><h2 id="art-title">Another way of seeing.</h2></div><a className={styles.textLink} href="https://www.etsy.com/shop/GaryCreatedArt?ref=profile_header" target="_blank" rel="noopener noreferrer">Browse Gary Created Art on Etsy</a></div>
+          <div className={styles.artGrid}>
+            <figure><img src="/trees.png" alt="Up Through the Trees, branches against a sunrise sky" loading="lazy" /><figcaption>Up Through the Trees</figcaption></figure>
+            <figure><img src="/Flames.png" alt="Flaming, an abstract pour painting on black" loading="lazy" /><figcaption>Flaming</figcaption></figure>
           </div>
-        </div>
-      </section>
-
-      {/* ===== MUSIC SECTION ===== */}
-      <section
-        aria-labelledby="music"
-        className="block card"
-        style={{
-          marginTop: 24,
-          background: "#fff",
-          borderRadius: "12px",
-          padding: "20px",
-          border: "1px solid #eee",
-        }}
-      >
-        <h2
-          id="music"
-          style={{
-            fontSize: 22,
-            fontWeight: 700,
-            marginBottom: 8,
-            borderBottom: "2px solid #b57b17",
-            display: "inline-block",
-            paddingBottom: 4,
-          }}
-        >
-          🎵 LISTEN
-        </h2>
-        <h3 style={{ marginTop: 8, marginBottom: 8 }}>Music</h3>
-
-        <div
-          className="musicGrid"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr",
-            gap: 24,
-          }}
-        >
-          <div className="musicLeft">
-            <p style={{ marginTop: 8, marginBottom: 14 }}>
-              Experience Gary&apos;s original songs of inspiration and
-              storytelling on your favorite streaming platforms.
-            </p>
-
-            <div className="embedWrap" style={{ marginBottom: 12 }}>
-              <iframe
-                title="Gary Whitehead — SoundCloud"
-                width="100%"
-                height="300"
-                scrolling="no"
-                frameBorder={0}
-                allow="autoplay"
-                src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/user-747949669&color=%230055ff&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
-              />
-            </div>
-
-            <div
-              className="linkRow"
-              style={{
-                marginTop: 16,
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 12,
-              }}
-            >
-              <a
-                className="btn"
-                href="https://soundcloud.com/user-747949669"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: "#ff5500",
-                  padding: "10px 16px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  color: "#fff",
-                  textDecoration: "none",
-                }}
-              >
-                🎧 SoundCloud
-              </a>
-
-              <a
-                className="btn"
-                href="https://www.youtube.com/channel/UC8sxDC0vLnUeR2VQmK3qyVg"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: "#ff0000",
-                  padding: "10px 16px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  color: "#fff",
-                  textDecoration: "none",
-                }}
-              >
-                ▶ YouTube
-              </a>
-
-              <a
-                className="btn"
-                href="https://open.spotify.com/artist/0Ffx93cnY4aH22LsxbNmPX"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: "#1db954",
-                  padding: "10px 16px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  color: "#fff",
-                  textDecoration: "none",
-                }}
-              >
-                🎵 Spotify (1)
-              </a>
-
-              <a
-                className="btn"
-                href="https://open.spotify.com/artist/2MhxbQJUh5pctqpUcpNg5o"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: "#1db954",
-                  padding: "10px 16px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  color: "#fff",
-                  textDecoration: "none",
-                }}
-              >
-                🎵 Spotify (2)
-              </a>
-
-              <a
-                className="btn"
-                href="https://open.spotify.com/artist/3sxMPsVrsSbsOEEmhdZosP"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: "#1db954",
-                  padding: "10px 16px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  color: "#fff",
-                  textDecoration: "none",
-                }}
-              >
-                🎵 Spotify (3)
-              </a>
-
-              <a
-                className="btn"
-                href="https://open.spotify.com/artist/6U1wxC6Wv6nUbBEGv3nhXN"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: "#1db954",
-                  padding: "10px 16px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  color: "#fff",
-                  textDecoration: "none",
-                }}
-              >
-                🎵 Spotify (4)
-              </a>
-
-              <a
-                className="btn"
-                href="https://www.facebook.com/people/Gary-Whiteheads-Latest-Song-Release/61556807271098/"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: "#1877f2",
-                  padding: "10px 16px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  color: "#fff",
-                  textDecoration: "none",
-                }}
-              >
-                👍 Facebook Page
-              </a>
-
-              <a
-                className="btn"
-                href="mailto:garys_new_music@yahoo.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: "#333",
-                  padding: "10px 16px",
-                  borderRadius: "10px",
-                  fontWeight: 700,
-                  color: "#fff",
-                  textDecoration: "none",
-                }}
-              >
-                ✉ Email Gary
-              </a>
-            </div>
+        </section>
+        <section className={`${styles.section} ${styles.awareness}`} aria-labelledby="awareness-title">
+          <div><p className={styles.eyebrow}>A cause close to the heart</p><h2 id="awareness-title">Not for Sale</h2><p>Created to raise awareness of human trafficking and support efforts to protect victims and restore families.</p>
+            <a className={styles.textLink} href="https://square.link/u/nT8KgBJA" target="_blank" rel="noopener noreferrer">Support the campaign with Square</a><PayPalDonation />
           </div>
-        </div>
-      </section>
-
-      {/* ====== ART ====== */}
-      <section
-        aria-labelledby="art"
-        style={{
-          marginTop: 24,
-          background: "#fff",
-          borderRadius: "12px",
-          padding: "20px",
-          border: "1px solid #eee",
-        }}
-      >
-        <h2
-          id="art"
-          style={{ fontSize: 14, color: "#7a7a7a", letterSpacing: ".08em" }}
-        >
-          GALLERY &amp; SHOP
-        </h2>
-
-        <h3 style={{ fontSize: 28, margin: "8px 0 16px" }}>Art</h3>
-        <p style={{ marginTop: 0, marginBottom: 18 }}>
-          Original paintings by Gary Whitehead. Browse a few favorites below.
-        </p>
-
-        <div
-          className="gallery"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "16px",
-          }}
-        >
-          <figure
-            className="artCard"
-            style={{
-              padding: "12px",
-              borderRadius: "12px",
-              border: "1px solid #eee",
-              background: "#fff",
-              margin: 0,
-              boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-            }}
-          >
-            <img
-              src="/trees.png?v=1"
-              alt="Up Through the Trees — branches against a sunrise sky"
-              style={{
-                width: "100%",
-                height: "auto",
-                display: "block",
-                borderRadius: "10px",
-              }}
-              loading="lazy"
-            />
-            <figcaption
-              style={{ textAlign: "center", marginTop: 10, fontWeight: 700 }}
-            >
-              Up Through the Trees
-            </figcaption>
-          </figure>
-
-          <figure
-            className="artCard"
-            style={{
-              padding: "12px",
-              borderRadius: "12px",
-              border: "1px solid #eee",
-              background: "#fff",
-              margin: 0,
-              boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-            }}
-          >
-            <img
-              src="/Flames.png"
-              alt="Flaming — abstract pour on black"
-              style={{
-                width: "100%",
-                height: "auto",
-                display: "block",
-                borderRadius: "10px",
-              }}
-              loading="lazy"
-            />
-            <figcaption
-              style={{ textAlign: "center", marginTop: 10, fontWeight: 700 }}
-            >
-              Flaming
-            </figcaption>
-          </figure>
-        </div>
-
-        <div className="linkRow" style={{ marginTop: 16 }}>
-          <a
-            className="btn"
-            href="https://www.etsy.com/shop/GaryCreatedArt?ref=profile_header"
-            target="_blank"
-            rel="noopener"
-            style={{
-              display: "inline-block",
-              padding: "10px 14px",
-              borderRadius: "10px",
-              fontWeight: 700,
-              textDecoration: "none",
-              background: "#b57b17",
-              color: "#fff",
-              boxShadow: "0 1px 0 rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.06)",
-            }}
-          >
-            Visit My Etsy Shop
-          </a>
-        </div>
-      </section>
-
-      {/* ====== FOOTER ====== */}
-      <footer
-        style={{
-          textAlign: "center",
-          padding: "18px",
-          background: "rgba(255,255,255,.7)",
-          border: "1px solid #eee",
-          borderRadius: "12px",
-          marginTop: 24,
-          fontWeight: 700,
-          color: "#333",
-        }}
-      >
-        <div style={{ marginBottom: 6 }}>
-          © {new Date().getFullYear()} Gary Thomas Whitehead
-        </div>
-        <div style={{ fontSize: 12, fontWeight: 400, color: "#666" }}>
-          {visits === null
-            ? "Counting visitors…"
-            : `Total visits recorded: ${visits.toLocaleString()}`}
-        </div>
-      </footer>
-    </main>
+          <video controls preload="none" aria-label="Not for Sale awareness film"><source src="/videos/not-for-sale.mp4" type="video/mp4" />Your browser does not support video playback.</video>
+        </section>
+        <section className={`${styles.section} ${styles.contact}`} id="contact" aria-labelledby="contact-title"><p className={styles.eyebrow}>Stay connected</p><h2 id="contact-title">Let&apos;s start a conversation.</h2><p>For book inquiries, conversations about art, or a note about the music.</p><a className={styles.primaryLink} href="mailto:garys_new_music@yahoo.com">Email Gary</a></section>
+      </main>
+      <footer className={styles.footer}><span>&copy; {new Date().getFullYear()} Gary Thomas Whitehead</span><a href="https://www.getfeltedpoker.com" target="_blank" rel="noopener noreferrer">Get Felted Poker</a><a href="#home">Back to top</a></footer>
+    </div>
   );
 }
