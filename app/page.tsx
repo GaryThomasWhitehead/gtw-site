@@ -24,7 +24,7 @@ const books = [
     category: "Children & families", cover: "/books/whats-that-love-do.jpg",
     description: "A warmly illustrated story for ages 4-8 about kindness, honesty, patience, forgiveness, and friendship. Read, listen, and sing along as the friends of Whispering Woods discover the courage to care.",
     links: [
-      { label: "Find on Amazon", href: "https://www.amazon.com/s?k=What%27s+That+Love+Do+Gary+Thomas+Whitehead&i=stripbooks" },
+      { label: "Buy on Amazon", href: "https://www.amazon.com/dp/B0HCMWHW11" },
       { label: "Listen to the sing-along", href: "https://open.spotify.com/album/5DppSTbhNwBYbM7G3OFGZF" },
     ],
   },
@@ -33,7 +33,7 @@ const books = [
     subtitle: "What the Evidence Establishes, What It Does Not, and What Remains Unresolved",
     category: "Research & inquiry", cover: "/books/911-at-25.png",
     description: "A twenty-fifth anniversary examination of the evidence, its limitations, competing claims, and unresolved questions surrounding September 11.",
-    links: [{ label: "Find on Amazon", href: "https://www.amazon.com/s?k=9%2F11+at+25+A+Critical+Audit+Gary+Thomas+Whitehead&i=stripbooks" }],
+    links: [{ label: "Buy on Amazon", href: "https://www.amazon.com/dp/B0HJTN8SS2" }],
   },
 ];
 
