@@ -105,18 +105,30 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   attachCostingButtons();
   pendingSave.onclick = async () => {
     update();
-    if (!pendingCosting || !snapshot || currentInvoiceId !== pendingCosting.id) return notify('Complete the profit calculation for this pending invoice first.', true);
+    if (!pendingCosting || !snapshot || currentInvoiceId !== pendingCosting.id) {
+      rateStatus.textContent = 'Complete the profit calculation for this pending invoice first.';
+      return;
+    }
     pendingSave.disabled = true;
+    pendingSave.textContent = 'Saving profit…';
+    rateStatus.textContent = '';
     try {
       const response = await fetch('/api/invoice-approvals', {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         id:pendingCosting.id, revision:pendingCosting.revision, estimatedGrossProfit:snapshot,
         total:document.getElementById('grandTotal').textContent,
         parts:Number(document.getElementById('materialCost').textContent.replace(/[^0-9.-]/g,''))
       })});
-      if (!response.ok) throw Error((await response.json()).error);
-      notify('Profit updated. The invoice remains pending; no email was sent.');
-    } catch(error) { notify(error.message, true); }
-    finally { pendingSave.disabled = false; }
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok) throw Error(result?.error || 'Save was not confirmed. Your entries are still here; please try again.');
+      pendingCosting = undefined;
+      pendingSave.hidden = true;
+      rows.replaceChildren();
+      uiYear = undefined;
+      resetInvoiceForm();
+      update();
+      notify('Profit saved to the pending invoice. A blank invoice is ready.');
+    } catch(error) { rateStatus.textContent = error.message || 'Profit could not be saved.'; }
+    finally { pendingSave.disabled = false; pendingSave.textContent = 'Save profit to pending invoice'; }
   };
   fetch(rateUrl, {cache:'no-store'}).then(async response => {
     if (!response.ok) throw Error();
