@@ -49,8 +49,8 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
 </style>
 <section class="card" id="jobProfit">
   <h2>Estimated Gross Profit — Internal</h2>
-  <p class="hint">2026 California and federal employer payroll taxes only. Excludes benefits, workers’ comp, and other costs. Rates and hours entered here are not saved or sent with the invoice.</p>
-  <label>California UI rate (%) <input id="profitUI" type="number" min="0" max="100" step="0.01" value="3.4"></label>
+  <p class="hint">Employer payroll tax estimate. California UI follows the job’s completed year; other tax assumptions use 2026 figures. Excludes benefits, workers’ comp, and other costs. Individual wages and hours are not sent with the invoice.</p>
+  <label>California UI rate (%) <input id="profitUI" type="number" min="0" max="100" step="0.01" value="6.2"></label>
   <div id="profitTechs"></div>
   <button type="button" class="secondary" id="profitAdd">Add technician</button>
   <button type="button" class="secondary" id="profitSaveRates" disabled>Save entered wages for future jobs</button>
@@ -145,7 +145,13 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   };
   const currency = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'});
   const capped = (wages, prior, cap) => Math.min(wages, Math.max(0, cap - prior));
+  let uiYear;
   function update() {
+    const year = document.getElementById('completed').value.slice(0,4) || String(new Date().getFullYear());
+    if (year !== uiYear) {
+      uiYear = year;
+      ui.value = ({'2026':'6.2','2027':'5.4'})[year] ?? '';
+    }
     snapshot = undefined;
     const team = [...rows.children];
     if (!team.length) { output.textContent = 'Add the technicians and their actual hours to estimate profit.'; return; }
