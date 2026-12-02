@@ -164,6 +164,28 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ ...publicRecord(record), internalCosting, reviewer: "Management", alreadyDecided: record.status !== "pending" }, { headers: { "Cache-Control": "private, no-store" } });
     }
     const { url, key, table } = cfg();
+    if (request.nextUrl.searchParams.get("archive") === "1") {
+      const archive = [];
+      const batch = 200;
+      for (let offset = 0; ; offset += batch) {
+        const params = new URLSearchParams({select:"data",tracking_number:"like.INVOICEAPPROVAL:*","data->>status":"eq.approved",order:"updated_at.desc,tracking_number.asc",limit:String(batch),offset:String(offset)});
+        const result = await fetch(`${url}/rest/v1/${table}?${params}`, { headers: headers(key), cache: "no-store" });
+        if (!result.ok) throw new Error("Approved invoice archive could not be loaded.");
+        const page = await result.json();
+        for (const { data: record } of page) {
+          let costingTotals;
+          if (record.costingSealed) {
+            try {
+              const { wages, taxes, parts } = openCosting(record.costingSealed);
+              if ([wages,taxes,parts].every(Number.isFinite)) costingTotals = {wages,taxes,parts};
+            } catch { /* Keep the invoice visible if its costing cannot be opened. */ }
+          }
+          archive.push({...publicRecord(record), costingTotals});
+        }
+        if (page.length < batch) break;
+      }
+      return NextResponse.json(archive, { headers: { "Cache-Control": "private, no-store" } });
+    }
     const response = await fetch(`${url}/rest/v1/${table}?select=data&tracking_number=like.INVOICEAPPROVAL%3A%25&order=updated_at.desc&limit=250`, { headers: headers(key), cache: "no-store" });
     if (!response.ok) throw new Error(await response.text());
     const records = (await response.json()).map((item: any) => item.data);
