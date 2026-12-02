@@ -63,6 +63,33 @@ async function saveDecision(record: { id: string; revision: number; updatedAt: s
   if (!response.ok) throw new Error("Could not save the invoice decision");
   return (await response.json()).length === 1;
 }
+
+export async function PATCH(request: NextRequest) {
+  if (!hasFedExTrackerAccess(request) || request.headers.get("origin") !== request.nextUrl.origin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const { id, revision, estimatedGrossProfit, total, parts } = await request.json();
+    const record = await row(String(id || ""));
+    if (!record || record.status !== "pending" || record.revision !== revision) return NextResponse.json({ error: "This invoice changed or is no longer pending. Reload and try again." }, { status: 409 });
+    const money = (value: unknown) => Number(String(value ?? "").replace(/[^0-9.-]/g, ""));
+    const savedTotal = money(record.invoice.totals?.grand);
+    const savedParts = (record.invoice.materials || []).reduce((sum: number, part: { unitCost?: string; qty?: string }) => sum + (Number(part.unitCost) || 0) * (Number(part.qty) || 0), 0);
+    if (money(total) !== savedTotal || Math.abs(savedParts - Number(parts)) > 0.011 || !Number.isFinite(Number(parts))) return NextResponse.json({ error: "Use the saved invoice totals and parts cost to calculate profit." }, { status: 400 });
+    if (!estimatedGrossProfit || !Number.isFinite(estimatedGrossProfit.amount)) return NextResponse.json({ error: "Complete the gross profit calculation first." }, { status: 400 });
+    const profit = { amount: estimatedGrossProfit.amount, margin: savedTotal > 0 ? Number((estimatedGrossProfit.amount / savedTotal * 100).toFixed(1)) : null, assumedYtd: estimatedGrossProfit.assumedYtd === true };
+    const { url, key, table } = cfg();
+    const params = new URLSearchParams({ tracking_number: `eq.INVOICEAPPROVAL:${record.id}`, "data->>status": "eq.pending", "data->>revision": `eq.${revision}`, "data->>updatedAt": `eq.${record.updatedAt}` });
+    const now = new Date().toISOString();
+    const response = await fetch(`${url}/rest/v1/${table}?${params}`, {
+      method: "PATCH", headers: { ...headers(key), Prefer: "return=representation" },
+      body: JSON.stringify({ data: { ...record, invoice: { ...record.invoice, estimatedGrossProfit: profit }, updatedAt: now }, updated_at: now }),
+    });
+    if (!response.ok) throw Error();
+    if (!(await response.json()).length) return NextResponse.json({ error: "The invoice changed while saving." }, { status: 409 });
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Could not update the invoice profit." }, { status: 500 });
+  }
+}
 async function syncApprovedInvoice(record: any, approvedBy = "Management") {
   const tracking = String(record?.invoice?.tracking || "").trim();
   if (!tracking) return false;

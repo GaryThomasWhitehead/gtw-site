@@ -54,6 +54,7 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   <div id="profitTechs"></div>
   <button type="button" class="secondary" id="profitAdd">Add technician</button>
   <button type="button" class="secondary" id="profitSaveRates" disabled>Save entered wages for future jobs</button>
+  <button type="button" class="secondary" id="profitSavePending" hidden>Save profit to pending invoice</button>
   <p id="profitRateStatus" role="status"></p>
   <p id="profitResult" role="status"></p>
 </section>
@@ -68,6 +69,55 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   const saveRates = panel.querySelector('#profitSaveRates');
   const rateUrl = '/invoice-creator?costingRates=1';
   let rates = {}, snapshot;
+  let pendingCosting;
+  const pendingSave = panel.querySelector('#profitSavePending');
+  const approvalList = document.getElementById('approvalList');
+  function attachCostingButtons() {
+    for (const link of approvalList.querySelectorAll('.invoice-review-link')) {
+      if (link.parentElement.querySelector('.edit-costing')) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary edit-costing';
+      button.textContent = 'Edit profit';
+      link.after(button);
+      button.onclick = async () => {
+        button.disabled = true;
+        try {
+          const id = new URL(link.href).searchParams.get('id');
+          const response = await fetch('/api/invoice-approvals?id=' + encodeURIComponent(id), {cache:'no-store'});
+          const record = await response.json();
+          if (!response.ok || record.status !== 'pending') throw Error(record.error || 'Invoice is no longer pending.');
+          loadInvoice(record.invoice, record.id, 'pending');
+          currentJob = jobKey();
+          rows.replaceChildren();
+          pendingCosting = record;
+          pendingSave.hidden = false;
+          rateStatus.textContent = 'Editing profit only for tracking ' + record.invoice.tracking + '.';
+          if (record.invoice.estimatedGrossProfit) rateStatus.textContent += ' Saved profit: ' + currency.format(record.invoice.estimatedGrossProfit.amount) + '.';
+          update();
+          panel.scrollIntoView({block:'start'});
+        } catch(error) { notify(error.message, true); }
+        finally { button.disabled = false; }
+      };
+    }
+  }
+  new MutationObserver(attachCostingButtons).observe(approvalList,{childList:true});
+  attachCostingButtons();
+  pendingSave.onclick = async () => {
+    update();
+    if (!pendingCosting || !snapshot || currentInvoiceId !== pendingCosting.id) return notify('Complete the profit calculation for this pending invoice first.', true);
+    pendingSave.disabled = true;
+    try {
+      const response = await fetch('/api/invoice-approvals', {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        id:pendingCosting.id, revision:pendingCosting.revision, estimatedGrossProfit:snapshot,
+        total:document.getElementById('grandTotal').textContent,
+        parts:Number(document.getElementById('materialCost').textContent.replace(/[^0-9.-]/g,''))
+      })});
+      if (!response.ok) throw Error((await response.json()).error);
+      notify('Profit updated. The invoice remains pending; no email was sent.');
+    } catch(error) { notify(error.message, true); }
+    finally { pendingSave.disabled = false; }
+  };
   fetch(rateUrl, {cache:'no-store'}).then(async response => {
     if (!response.ok) throw Error();
     rates = await response.json();
@@ -125,7 +175,19 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
     const row = document.createElement('fieldset');
     row.innerHTML = '<legend>Technician cost</legend><label>Technician <select><option value="">Choose a technician</option><option>Austin</option><option>Brett</option><option>Dennis</option><option>Francisco</option><option>Jeff</option><option>Jose</option><option>Ricci</option></select></label><label>Base hourly wage <input type="number" min="0" step="0.01"></label><label>Regular hours <input type="number" min="0" step="any"></label><label>Overtime hours (1.5×) <input type="number" min="0" step="any"></label><label>YTD taxable wages before job (optional) <input type="number" min="0" step="0.01"></label><button type="button" class="secondary">Remove technician</button>';
     row.querySelector('button').onclick = () => { row.remove(); update(); };
-    row.querySelector('select').onchange = event => { row.querySelector('input').value = rates[event.target.value] ?? ''; update(); };
+    const techSelect = row.querySelector('select');
+    for (const name of Object.keys(rates)) if (![...techSelect.options].some(option => option.value === name)) techSelect.add(new Option(name,name));
+    techSelect.add(new Option('Add a new technician…','__new__'));
+    techSelect.onchange = event => {
+      if (event.target.value === '__new__') {
+        const name = (prompt('New technician name') || '').trim();
+        if (!/^[\p{L}][\p{L} .’'-]{0,59}$/u.test(name)) { techSelect.value = ''; update(); return; }
+        if (![...techSelect.options].some(option => option.value === name)) techSelect.add(new Option(name,name));
+        techSelect.value = name;
+      }
+      row.querySelector('input').value = Object.hasOwn(rates,techSelect.value) ? rates[techSelect.value] : '';
+      update();
+    };
     rows.append(row);
     row.querySelector('select').focus();
     update();
@@ -138,10 +200,21 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
     if (snapshot) invoice.estimatedGrossProfit = snapshot;
     return invoice;
   };
+  const approvalButton = document.getElementById('emailApproval');
+  const sendApproval = approvalButton.onclick;
+  approvalButton.onclick = function(event) {
+    update();
+    if (!snapshot) {
+      notify('Complete the internal gross profit calculation before sending for approval.', true);
+      panel.scrollIntoView({block:'start'});
+      return;
+    }
+    return sendApproval.call(this, event);
+  };
   const jobKey = () => document.getElementById('tracking').value.trim();
   let currentJob = jobKey();
   new MutationObserver(() => {
-    if (currentJob !== jobKey()) { currentJob = jobKey(); rows.replaceChildren(); }
+    if (currentJob !== jobKey()) { currentJob = jobKey(); rows.replaceChildren(); pendingCosting = undefined; pendingSave.hidden = true; }
     update();
   }).observe(document.getElementById('grandTotal').parentElement, {subtree:true,childList:true,characterData:true});
   update();

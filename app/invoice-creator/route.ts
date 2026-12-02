@@ -6,7 +6,6 @@ import { hasFedExTrackerAccess } from "@/lib/fedexTrackerAuth";
 
 export const dynamic = "force-dynamic";
 
-const techNames = ["Austin", "Brett", "Dennis", "Francisco", "Jeff", "Jose", "Ricci"];
 const rateKey = "INVOICECOSTING:TECHRATES";
 function costingKey() {
   const secret = process.env.FEDEX_TRACKER_SESSION_SECRET;
@@ -49,7 +48,7 @@ export async function POST(request: NextRequest) {
   if (!hasFedExTrackerAccess(request) || request.headers.get("origin") !== request.nextUrl.origin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const { rates } = await request.json();
-    if (!rates || typeof rates !== "object" || Array.isArray(rates) || Object.entries(rates).some(([name, rate]) => !techNames.includes(name) || typeof rate !== "number" || !Number.isFinite(rate) || rate <= 0 || rate > 1000)) {
+    if (!rates || typeof rates !== "object" || Array.isArray(rates) || Object.entries(rates).length > 100 || Object.entries(rates).some(([name, rate]) => !/^[\p{L}][\p{L} .’'-]{0,59}$/u.test(name) || typeof rate !== "number" || !Number.isFinite(rate) || rate <= 0 || rate > 1000)) {
       return NextResponse.json({ error: "Enter valid hourly wages." }, { status: 400 });
     }
     const { endpoint, headers } = rateStorage();
