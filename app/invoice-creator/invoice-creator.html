@@ -53,6 +53,8 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   <label>California UI rate (%) <input id="profitUI" type="number" min="0" max="100" step="0.01" value="3.4"></label>
   <div id="profitTechs"></div>
   <button type="button" class="secondary" id="profitAdd">Add technician</button>
+  <button type="button" class="secondary" id="profitSaveRates" disabled>Save entered wages for future jobs</button>
+  <p id="profitRateStatus" role="status"></p>
   <p id="profitResult" role="status"></p>
 </section>
 <script>
@@ -62,9 +64,39 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   const rows = panel.querySelector('#profitTechs');
   const ui = panel.querySelector('#profitUI');
   const output = panel.querySelector('#profitResult');
+  const rateStatus = panel.querySelector('#profitRateStatus');
+  const saveRates = panel.querySelector('#profitSaveRates');
+  const rateUrl = '/invoice-creator?costingRates=1';
+  let rates = {}, snapshot;
+  fetch(rateUrl, {cache:'no-store'}).then(async response => {
+    if (!response.ok) throw Error();
+    rates = await response.json();
+    for (const row of rows.children) {
+      const [tech, wage] = row.querySelectorAll('select,input');
+      if (!wage.value && rates[tech.value]) wage.value = rates[tech.value];
+    }
+    saveRates.disabled = false;
+    update();
+  }).catch(() => { rateStatus.textContent = 'Saved wages could not be loaded. You can still enter wages for this job.'; });
+  saveRates.onclick = async () => {
+    const next = {...rates};
+    for (const row of rows.children) {
+      const [tech, wage] = row.querySelectorAll('select,input');
+      if (tech.value && Number(wage.value) > 0) next[tech.value] = Number(wage.value);
+    }
+    saveRates.disabled = true;
+    try {
+      const response = await fetch(rateUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rates:next})});
+      if (!response.ok) throw Error((await response.json()).error);
+      rates = next;
+      rateStatus.textContent = 'Technician wages saved for future jobs.';
+    } catch (error) { rateStatus.textContent = error.message || 'Could not save wages.'; }
+    finally { saveRates.disabled = false; }
+  };
   const currency = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'});
   const capped = (wages, prior, cap) => Math.min(wages, Math.max(0, cap - prior));
   function update() {
+    snapshot = undefined;
     const team = [...rows.children];
     if (!team.length) { output.textContent = 'Add the technicians and their actual hours to estimate profit.'; return; }
     if (ui.value === '' || !ui.validity.valid) { output.textContent = 'Enter a valid California UI rate.'; return; }
@@ -86,17 +118,26 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
     const amount = id => Number(document.getElementById(id).textContent.replace(/[^0-9.-]/g, ''));
     const sales = amount('grandTotal'), parts = amount('materialCost');
     const profit = sales - wages - taxes - parts;
+    snapshot = { amount: Number(profit.toFixed(2)), margin: sales > 0 ? Number((100 * profit / sales).toFixed(1)) : null, assumedYtd: assumed };
     output.textContent = 'Invoice: ' + currency.format(sales) + ' · Wages: ' + currency.format(wages) + ' · Employer taxes: ' + currency.format(taxes) + ' · Parts at cost: ' + currency.format(parts) + ' · Estimated gross profit: ' + currency.format(profit) + (sales > 0 ? ' (' + (100 * profit / sales).toFixed(1) + '% margin)' : '') + (assumed ? ' · Blank YTD wages are treated as $0, so capped taxes may be overstated.' : '');
   }
   document.getElementById('profitAdd').onclick = () => {
     const row = document.createElement('fieldset');
     row.innerHTML = '<legend>Technician cost</legend><label>Technician <select><option value="">Choose a technician</option><option>Austin</option><option>Brett</option><option>Dennis</option><option>Francisco</option><option>Jeff</option><option>Jose</option><option>Ricci</option></select></label><label>Base hourly wage <input type="number" min="0" step="0.01"></label><label>Regular hours <input type="number" min="0" step="any"></label><label>Overtime hours (1.5×) <input type="number" min="0" step="any"></label><label>YTD taxable wages before job (optional) <input type="number" min="0" step="0.01"></label><button type="button" class="secondary">Remove technician</button>';
     row.querySelector('button').onclick = () => { row.remove(); update(); };
+    row.querySelector('select').onchange = event => { row.querySelector('input').value = rates[event.target.value] ?? ''; update(); };
     rows.append(row);
     row.querySelector('select').focus();
     update();
   };
   panel.addEventListener('input', update);
+  const originalInvoiceData = invoiceData;
+  invoiceData = function() {
+    const invoice = originalInvoiceData();
+    update();
+    if (snapshot) invoice.estimatedGrossProfit = snapshot;
+    return invoice;
+  };
   const jobKey = () => document.getElementById('tracking').value.trim();
   let currentJob = jobKey();
   new MutationObserver(() => {

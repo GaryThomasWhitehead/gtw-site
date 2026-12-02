@@ -16,7 +16,19 @@ function hash(value: string) { return createHash("sha256").update(value).digest(
 function esc(value: unknown) { return String(value || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c)); }
 function cleanInvoice(value: unknown) {
   const source = value && typeof value === "object" ? value as Record<string, unknown> : {};
-  return JSON.parse(JSON.stringify(source).slice(0, 100000));
+  const invoice = JSON.parse(JSON.stringify(source).slice(0, 100000));
+  const profit = invoice.estimatedGrossProfit;
+  delete invoice.estimatedGrossProfit;
+  if (profit && Number.isFinite(profit.amount) && (profit.margin === null || Number.isFinite(profit.margin))) {
+    invoice.estimatedGrossProfit = { amount: profit.amount, margin: profit.margin, assumedYtd: profit.assumedYtd === true };
+  }
+  return invoice;
+}
+function internalProfitHtml(invoice: any) {
+  const profit = invoice.estimatedGrossProfit;
+  if (!profit || !Number.isFinite(profit.amount)) return "";
+  const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(profit.amount);
+  return `<p><strong>Estimated Gross Profit (internal):</strong> ${esc(dollars)}${Number.isFinite(profit.margin) ? ` (${esc(profit.margin.toFixed(1))}% margin)` : ""}. Excludes workers’ comp and benefits.${profit.assumedYtd ? " Some year-to-date wages were not entered." : ""}</p>`;
 }
 async function email(to: string | string[], subject: string, html: string, cc?: string | string[]) {
   const apiKey = process.env.RESEND_API_KEY || "", from = process.env.RESEND_FROM_EMAIL || "";
@@ -77,7 +89,7 @@ async function sendForReview(request: NextRequest, record: any, rawTokens: strin
   const root = `${request.nextUrl.protocol}//${request.nextUrl.host}`;
   await Promise.all(REVIEWERS.map((reviewer, index) => {
     const link = `${root}/invoice-approval?token=${encodeURIComponent(`${record.id}.${rawTokens[index]}`)}`;
-    return email(reviewer.email, `Invoice approval requested - ${record.invoice.location || "FedEx"} - ${record.invoice.tracking || "No WO"}`, `<p>Hi ${reviewer.name},</p><p>A proposed FedEx invoice is ready for your approval.</p><p><strong>Invoice Number:</strong> ${esc(record.invoice.invoiceNumber) || "Not entered"}<br><strong>Location:</strong> ${esc(record.invoice.location)}<br><strong>Tracking:</strong> ${esc(record.invoice.tracking)}<br><strong>Technicians on Job:</strong> ${esc(record.invoice.technicians) || "Not entered"}<br><strong>Total:</strong> ${esc(record.invoice.totals?.grand)}</p><p><a href="${esc(link)}" style="background:#1670ad;color:white;padding:12px 18px;text-decoration:none;border-radius:8px">View and approve or deny invoice</a></p>`, OWNER);
+    return email(reviewer.email, `Invoice approval requested - ${record.invoice.location || "FedEx"} - ${record.invoice.tracking || "No WO"}`, `<p>Hi ${reviewer.name},</p><p>A proposed FedEx invoice is ready for your approval.</p><p><strong>Invoice Number:</strong> ${esc(record.invoice.invoiceNumber) || "Not entered"}<br><strong>Location:</strong> ${esc(record.invoice.location)}<br><strong>Tracking:</strong> ${esc(record.invoice.tracking)}<br><strong>Technicians on Job:</strong> ${esc(record.invoice.technicians) || "Not entered"}<br><strong>Total:</strong> ${esc(record.invoice.totals?.grand)}</p>${internalProfitHtml(record.invoice)}<p><a href="${esc(link)}" style="background:#1670ad;color:white;padding:12px 18px;text-decoration:none;border-radius:8px">View and approve or deny invoice</a></p>`, OWNER);
   }));
 }
 

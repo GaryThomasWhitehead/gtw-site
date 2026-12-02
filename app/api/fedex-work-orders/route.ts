@@ -112,7 +112,7 @@ export async function GET(request: NextRequest) {
       .filter(Boolean)
   );
   return NextResponse.json(rows
-    .filter(row => !/^PM(?:REPORT|PARTORDER):/i.test(String(row.tracking_number || "")))
+    .filter(row => !/^(?:PM(?:REPORT|PARTORDER)|INVOICECOSTING):/i.test(String(row.tracking_number || "")))
     .map((row: { data: WorkOrder }) => row.data)
     .filter((data: WorkOrder) => !["pm-report", "tracking-part-orders", "tugger-inventory", "deleted-work-order"].includes(String(data?.recordType || "")))
     .filter((data: WorkOrder) => !isEmptyUnclassifiedOrder(data))
