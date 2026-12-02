@@ -93,9 +93,9 @@ async function saveDecision(record: { id: string; revision: number; updatedAt: s
 export async function PATCH(request: NextRequest) {
   if (!hasFedExTrackerAccess(request) || request.headers.get("origin") !== request.nextUrl.origin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    const { id, revision, estimatedGrossProfit, internalCosting, total, parts } = await request.json();
+    const { id, revision, status = "pending", estimatedGrossProfit, internalCosting, total, parts } = await request.json();
     const record = await row(String(id || ""));
-    if (!record || record.status !== "pending" || record.revision !== revision) return NextResponse.json({ error: "This invoice changed or is no longer pending. Reload and try again." }, { status: 409 });
+    if (!record || !["pending","approved"].includes(status) || record.status !== status || record.revision !== revision) return NextResponse.json({ error: "This invoice changed. Reopen it before editing profit." }, { status: 409 });
     const money = (value: unknown) => Number(String(value ?? "").replace(/[^0-9.-]/g, ""));
     const savedTotal = money(record.invoice.totals?.grand);
     const savedParts = (record.invoice.materials || []).reduce((sum: number, part: { unitCost?: string; qty?: string }) => sum + (Number(part.unitCost) || 0) * (Number(part.qty) || 0), 0);
@@ -103,7 +103,7 @@ export async function PATCH(request: NextRequest) {
     if (!estimatedGrossProfit || !Number.isFinite(estimatedGrossProfit.amount)) return NextResponse.json({ error: "Complete the gross profit calculation first." }, { status: 400 });
     const profit = { amount: estimatedGrossProfit.amount, margin: savedTotal > 0 ? Number((estimatedGrossProfit.amount / savedTotal * 100).toFixed(1)) : null, assumedYtd: estimatedGrossProfit.assumedYtd === true };
     const { url, key, table } = cfg();
-    const params = new URLSearchParams({ tracking_number: `eq.INVOICEAPPROVAL:${record.id}`, "data->>status": "eq.pending", "data->>revision": `eq.${revision}`, "data->>updatedAt": `eq.${record.updatedAt}` });
+    const params = new URLSearchParams({ tracking_number: `eq.INVOICEAPPROVAL:${record.id}`, "data->>status": `eq.${status}`, "data->>revision": `eq.${revision}`, "data->>updatedAt": `eq.${record.updatedAt}` });
     const now = new Date().toISOString();
     const response = await fetch(`${url}/rest/v1/${table}?${params}`, {
       method: "PATCH", headers: { ...headers(key), Prefer: "return=representation" },

@@ -136,7 +136,7 @@ export default function ApprovedInvoicesPage() {
         </dl>}
       </section>}
       {profitView ? <div className="profitSheet"><table>
-        <thead><tr>{["Tracking #","Location","Invoice #","Approved","Income","Wages","Employer taxes","Parts","Total costs","Est. profit","Margin"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <thead><tr>{["Tracking #","Location","Invoice #","Approved","Income","Wages","Employer taxes","Parts","Total costs","Est. profit","Margin","Actions"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{filtered.map(record => {
           const costs = record.costingTotals;
           const profit = record.invoice.estimatedGrossProfit;
@@ -144,6 +144,7 @@ export default function ApprovedInvoicesPage() {
           return <tr key={record.id}>
             <th scope="row">{record.invoice.tracking || "—"}</th><td>{record.invoice.location || "—"}</td><td>{record.invoice.invoiceNumber || "—"}</td><td>{approvalDate(record) || "—"}</td>
             <td>{revenue == null ? "—" : money(revenue)}</td><td>{costs ? money(costs.wages) : "—"}</td><td>{costs ? money(costs.taxes) : "—"}</td><td>{costs ? money(costs.parts) : "—"}</td><td>{costs ? money(costs.wages + costs.taxes + costs.parts) : "—"}</td><td>{profit ? money(profit.amount) : "—"}</td><td>{profit?.margin == null ? "—" : profit.margin.toFixed(1) + "%"}</td>
+            <td><a href={`/invoice-creator?invoice=${encodeURIComponent(record.id)}&editProfit=1`} aria-label={`Edit profit for tracking ${record.invoice.tracking || record.invoice.invoiceNumber || record.id}`}>Edit profit</a></td>
           </tr>;
         })}</tbody>
       </table>{!message && !filtered.length && <p className="empty">No approved invoices match these filters.</p>}</div> : <div className="invoiceList">
