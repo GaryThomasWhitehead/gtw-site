@@ -156,30 +156,29 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
     const team = [...rows.children];
     if (!team.length) { output.textContent = 'Add the technicians and their actual hours to estimate profit.'; return; }
     if (ui.value === '' || !ui.validity.valid) { output.textContent = 'Enter a valid California UI rate.'; return; }
-    let wages = 0, taxes = 0, assumed = false;
+    let wages = 0, taxes = 0;
     const selected = new Set();
     for (const row of team) {
-      const [tech, rate, regular, overtime, prior] = row.querySelectorAll('select,input');
-      if (!tech.value || selected.has(tech.value) || !(Number(rate.value) > 0) || !(Number(regular.value) + Number(overtime.value) > 0) || [rate,regular,overtime,prior].some(input => !input.validity.valid)) {
+      const [tech, rate, regular, overtime] = row.querySelectorAll('select,input');
+      if (!tech.value || selected.has(tech.value) || !(Number(rate.value) > 0) || !(Number(regular.value) + Number(overtime.value) > 0) || [rate,regular,overtime].some(input => !input.validity.valid)) {
         output.textContent = 'Select each technician once and enter their hourly wage and hours worked.';
         return;
       }
       selected.add(tech.value);
       const pay = Number(rate.value) * (Number(regular.value) + 1.5 * Number(overtime.value));
-      const ytd = Number(prior.value);
-      assumed ||= prior.value === '';
+      const ytd = 0; // Job estimate, not a year-to-date payroll calculation.
       wages += pay;
       taxes += pay * .0145 + capped(pay, ytd, 184500) * .062 + capped(pay, ytd, 7000) * (Number(ui.value) / 100 + .021 + .001);
     }
     const amount = id => Number(document.getElementById(id).textContent.replace(/[^0-9.-]/g, ''));
     const sales = amount('grandTotal'), parts = amount('materialCost');
     const profit = sales - wages - taxes - parts;
-    snapshot = { amount: Number(profit.toFixed(2)), margin: sales > 0 ? Number((100 * profit / sales).toFixed(1)) : null, assumedYtd: assumed };
-    output.textContent = 'Invoice: ' + currency.format(sales) + ' · Wages: ' + currency.format(wages) + ' · Employer taxes: ' + currency.format(taxes) + ' · Parts at cost: ' + currency.format(parts) + ' · Estimated gross profit: ' + currency.format(profit) + (sales > 0 ? ' (' + (100 * profit / sales).toFixed(1) + '% margin)' : '') + (assumed ? ' · Blank YTD wages are treated as $0, so capped taxes may be overstated.' : '');
+    snapshot = { amount: Number(profit.toFixed(2)), margin: sales > 0 ? Number((100 * profit / sales).toFixed(1)) : null, assumedYtd: true };
+    output.textContent = 'Invoice: ' + currency.format(sales) + ' · Wages: ' + currency.format(wages) + ' · Employer taxes: ' + currency.format(taxes) + ' · Parts at cost: ' + currency.format(parts) + ' · Estimated gross profit: ' + currency.format(profit) + (sales > 0 ? ' (' + (100 * profit / sales).toFixed(1) + '% margin)' : '') + ' · Annual wage caps already reached on prior jobs are not tracked; taxes may be overstated.';
   }
   document.getElementById('profitAdd').onclick = () => {
     const row = document.createElement('fieldset');
-    row.innerHTML = '<legend>Technician cost</legend><label>Technician <select><option value="">Choose a technician</option><option>Austin</option><option>Brett</option><option>Dennis</option><option>Francisco</option><option>Jeff</option><option>Jose</option><option>Ricci</option></select></label><label>Base hourly wage <input type="number" min="0" step="0.01"></label><label>Regular hours <input type="number" min="0" step="any"></label><label>Overtime hours (1.5×) <input type="number" min="0" step="any"></label><label>YTD taxable wages before job (optional) <input type="number" min="0" step="0.01"></label><button type="button" class="secondary">Remove technician</button>';
+    row.innerHTML = '<legend>Technician cost</legend><label>Technician <select><option value="">Choose a technician</option><option>Austin</option><option>Brett</option><option>Dennis</option><option>Francisco</option><option>Jeff</option><option>Jose</option><option>Ricci</option></select></label><label>Base hourly wage <input type="number" min="0" step="0.01"></label><label>Regular hours <input type="number" min="0" step="any"></label><label>Overtime hours (1.5×) <input type="number" min="0" step="any"></label><button type="button" class="secondary">Remove technician</button>';
     row.querySelector('button').onclick = () => { row.remove(); update(); };
     const techSelect = row.querySelector('select');
     for (const name of Object.keys(rates)) if (![...techSelect.options].some(option => option.value === name)) techSelect.add(new Option(name,name));
