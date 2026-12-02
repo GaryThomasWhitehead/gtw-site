@@ -359,9 +359,6 @@
         const itemCountBadge = document.getElementById('item-count-badge-b2');
         const actionBar = document.getElementById('action-bar-ab1');
         const loggedCount = document.getElementById('logged-count-lc1');
-        const printBtn = document.getElementById('print-btn-p1');
-        const exportPdfBtn = document.getElementById('export-pdf-btn-e1');
-        const emailPdfBtn = document.getElementById('email-pdf-btn');
         const completeReportBtn = document.getElementById('complete-report-btn');
         const clearAllBtn = document.getElementById('clear-all-btn-c4re');
         const saveIndicator = document.getElementById('save-indicator-s9qx');
@@ -818,11 +815,6 @@
                 saveState();
                 card.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
-        });
-
-        // ─── Print ───
-        printBtn.addEventListener('click', function() {
-            exportPdfBtn.click();
         });
 
         // ─── Clear All ───
