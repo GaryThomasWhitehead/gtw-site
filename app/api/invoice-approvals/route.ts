@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, createCipheriv, createDecipheriv, randomBytes, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { hasFedExTrackerAccess } from "@/lib/fedexTrackerAuth";
 
@@ -19,10 +19,35 @@ function cleanInvoice(value: unknown) {
   const invoice = JSON.parse(JSON.stringify(source).slice(0, 100000));
   const profit = invoice.estimatedGrossProfit;
   delete invoice.estimatedGrossProfit;
+  delete invoice.internalCosting;
   if (profit && Number.isFinite(profit.amount) && (profit.margin === null || Number.isFinite(profit.margin))) {
     invoice.estimatedGrossProfit = { amount: profit.amount, margin: profit.margin, assumedYtd: profit.assumedYtd === true };
   }
   return invoice;
+}
+function costingKey() {
+  const secret = process.env.FEDEX_TRACKER_SESSION_SECRET;
+  if (!secret) throw new Error("Costing protection is unavailable.");
+  return createHmac("sha256", secret).update("invoice-costing-detail-v1").digest();
+}
+function sealCosting(value: any) {
+  if (value == null) return undefined;
+  const valid = (n: unknown) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n < 100000000;
+  if (!Array.isArray(value.team) || !value.team.length || value.team.length > 100
+    || ![value.uiRate, value.sales, value.parts, value.wages, value.taxes].every(valid)
+    || value.team.some((t: any) => !t || typeof t.name !== "string" || !t.name.trim() || t.name.length > 60 || ![t.rate,t.regular,t.overtime].every(valid))) throw new Error("Invalid costing breakdown.");
+  const { uiRate, sales, parts, wages, taxes } = value;
+  const team = value.team.map(({name,rate,regular,overtime}: any) => ({name,rate,regular,overtime}));
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", costingKey(), iv);
+  const body = Buffer.concat([cipher.update(JSON.stringify({uiRate,sales,parts,wages,taxes,team}), "utf8"), cipher.final()]);
+  return [iv,cipher.getAuthTag(),body].map(buffer => buffer.toString("base64url")).join(".");
+}
+function openCosting(sealed: string) {
+  const [iv, tag, body] = sealed.split(".").map(value => Buffer.from(value, "base64url"));
+  const cipher = createDecipheriv("aes-256-gcm", costingKey(), iv);
+  cipher.setAuthTag(tag);
+  return JSON.parse(Buffer.concat([cipher.update(body), cipher.final()]).toString("utf8"));
 }
 function internalProfitHtml(invoice: any) {
   const profit = invoice.estimatedGrossProfit;
@@ -48,12 +73,13 @@ async function save(record: Record<string, unknown>) {
   const response = await fetch(`${url}/rest/v1/${table}?on_conflict=tracking_number`, { method: "POST", headers: { ...headers(key), Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([{ tracking_number: `INVOICEAPPROVAL:${record.id}`, data: record, updated_at: new Date().toISOString() }]) });
   if (!response.ok) throw new Error(await response.text());
 }
-async function saveDecision(record: { id: string; revision: number; updatedAt: string }) {
+async function saveDecision(record: { id: string; revision: number; updatedAt: string }, previousUpdatedAt: string) {
   const { url, key, table } = cfg();
   const params = new URLSearchParams({
     tracking_number: `eq.INVOICEAPPROVAL:${record.id}`,
     "data->>status": "eq.pending",
     "data->>revision": `eq.${record.revision}`,
+    "data->>updatedAt": `eq.${previousUpdatedAt}`,
   });
   const response = await fetch(`${url}/rest/v1/${table}?${params}`, {
     method: "PATCH",
@@ -67,7 +93,7 @@ async function saveDecision(record: { id: string; revision: number; updatedAt: s
 export async function PATCH(request: NextRequest) {
   if (!hasFedExTrackerAccess(request) || request.headers.get("origin") !== request.nextUrl.origin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    const { id, revision, estimatedGrossProfit, total, parts } = await request.json();
+    const { id, revision, estimatedGrossProfit, internalCosting, total, parts } = await request.json();
     const record = await row(String(id || ""));
     if (!record || record.status !== "pending" || record.revision !== revision) return NextResponse.json({ error: "This invoice changed or is no longer pending. Reload and try again." }, { status: 409 });
     const money = (value: unknown) => Number(String(value ?? "").replace(/[^0-9.-]/g, ""));
@@ -81,7 +107,7 @@ export async function PATCH(request: NextRequest) {
     const now = new Date().toISOString();
     const response = await fetch(`${url}/rest/v1/${table}?${params}`, {
       method: "PATCH", headers: { ...headers(key), Prefer: "return=representation" },
-      body: JSON.stringify({ data: { ...record, invoice: { ...record.invoice, estimatedGrossProfit: profit }, updatedAt: now }, updated_at: now }),
+      body: JSON.stringify({ data: { ...record, costingSealed: sealCosting(internalCosting), invoice: { ...record.invoice, estimatedGrossProfit: profit }, updatedAt: now }, updated_at: now }),
     });
     if (!response.ok) throw Error();
     if (!(await response.json()).length) return NextResponse.json({ error: "The invoice changed while saving." }, { status: 409 });
@@ -134,7 +160,8 @@ export async function GET(request: NextRequest) {
     if (id) {
       const record = await row(id);
       if (!record?.invoice) return NextResponse.json({ error: "Saved invoice was not found" }, { status: 404 });
-      return NextResponse.json({ ...publicRecord(record), reviewer: "Management", alreadyDecided: record.status !== "pending" }, { headers: { "Cache-Control": "no-store" } });
+      const internalCosting = request.nextUrl.searchParams.get("costing") === "1" && record.costingSealed ? openCosting(record.costingSealed) : undefined;
+      return NextResponse.json({ ...publicRecord(record), internalCosting, reviewer: "Management", alreadyDecided: record.status !== "pending" }, { headers: { "Cache-Control": "private, no-store" } });
     }
     const { url, key, table } = cfg();
     const response = await fetch(`${url}/rest/v1/${table}?select=data&tracking_number=like.INVOICEAPPROVAL%3A%25&order=updated_at.desc&limit=250`, { headers: headers(key), cache: "no-store" });
@@ -175,12 +202,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ sent: true });
     }
     const invoice = cleanInvoice(body.invoice) as any;
+    const costingSealed = sealCosting(body.invoice?.internalCosting);
     if (!invoice.tracking || !invoice.location) return NextResponse.json({ error: "Location and tracking number are required" }, { status: 400 });
     const existing = body.id ? await row(String(body.id)) : null;
     const id = existing?.id || randomUUID(), rawTokens = REVIEWERS.map(() => randomUUID());
     const now = new Date().toISOString();
     const record = { id, recordType: "invoice-approval", revision: (existing?.revision || 0) + 1, status: "pending", invoice, reviewers: REVIEWERS.map((r, i) => ({ ...r, tokenHash: hash(rawTokens[i]), decision: "", reason: "", decidedAt: "" })), history: [...(existing?.history || []), ...(existing ? [{ revision: existing.revision, status: existing.status, invoice: existing.invoice, reviewers: existing.reviewers, archivedAt: now }] : [])], createdAt: existing?.createdAt || now, updatedAt: now };
-    await save(record); await sendForReview(request, record, rawTokens);
+    await save({ ...record, costingSealed }); await sendForReview(request, record, rawTokens);
     return NextResponse.json(publicRecord(record));
   } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Invoice could not be submitted" }, { status: 500 }); }
 }
@@ -229,8 +257,9 @@ export async function PUT(request: NextRequest) {
     // invoice in Pending Invoice Approvals until a reviewer or management
     // approves it. The reviewer's denial and reason remain on the record.
     record.status = decision === "approved" ? "approved" : "pending";
+    const previousUpdatedAt = record.updatedAt;
     record.updatedAt = new Date().toISOString();
-    if (!await saveDecision(record)) return NextResponse.json({ error: "This invoice changed or was already decided. Reload to see its latest status." }, { status: 409 });
+    if (!await saveDecision(record, previousUpdatedAt)) return NextResponse.json({ error: "This invoice changed or was already decided. Reload to see its latest status." }, { status: 409 });
     const ownerLink = `${request.nextUrl.protocol}//${request.nextUrl.host}/invoice-creator?invoice=${encodeURIComponent(record.id)}`;
     const [notification, trackerSync] = await Promise.allSettled([
       email(OWNER, `Invoice ${decision} by ${reviewer.name} - ${record.invoice.location} - ${record.invoice.tracking}`, `<p>${esc(reviewer.name)} <strong>${esc(decision)}</strong> the proposed invoice.</p><p><strong>Invoice Number:</strong> ${esc(record.invoice.invoiceNumber) || "Not entered"}<br><strong>Location:</strong> ${esc(record.invoice.location)}<br><strong>Tracking:</strong> ${esc(record.invoice.tracking)}<br><strong>Technicians on Job:</strong> ${esc(record.invoice.technicians) || "Not entered"}<br><strong>Total:</strong> ${esc(record.invoice.totals?.grand)}</p>${reason ? `<p><strong>Requested changes:</strong><br>${esc(reason).replace(/\r?\n/g, "<br>")}</p>` : ""}<p><a href="${esc(ownerLink)}">View the invoice</a></p>`),

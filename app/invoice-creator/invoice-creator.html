@@ -68,7 +68,7 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   const rateStatus = panel.querySelector('#profitRateStatus');
   const saveRates = panel.querySelector('#profitSaveRates');
   const rateUrl = '/invoice-creator?costingRates=1';
-  let rates = {}, snapshot;
+  let rates = {}, snapshot, costing;
   let pendingCosting;
   const pendingSave = panel.querySelector('#profitSavePending');
   const approvalList = document.getElementById('approvalList');
@@ -84,7 +84,7 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
         button.disabled = true;
         try {
           const id = new URL(link.href).searchParams.get('id');
-          const response = await fetch('/api/invoice-approvals?id=' + encodeURIComponent(id), {cache:'no-store'});
+          const response = await fetch('/api/invoice-approvals?costing=1&id=' + encodeURIComponent(id), {cache:'no-store'});
           const record = await response.json();
           if (!response.ok || record.status !== 'pending') throw Error(record.error || 'Invoice is no longer pending.');
           loadInvoice(record.invoice, record.id, 'pending');
@@ -93,7 +93,7 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
           pendingCosting = record;
           pendingSave.hidden = false;
           rateStatus.textContent = 'Editing profit only for tracking ' + record.invoice.tracking + '.';
-          if (record.invoice.estimatedGrossProfit) rateStatus.textContent += ' Saved profit: ' + currency.format(record.invoice.estimatedGrossProfit.amount) + '.';
+          restoreCosting(record);
           update();
           panel.scrollIntoView({block:'start'});
         } catch(error) { notify(error.message, true); }
@@ -114,7 +114,7 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
     rateStatus.textContent = '';
     try {
       const response = await fetch('/api/invoice-approvals', {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-        id:pendingCosting.id, revision:pendingCosting.revision, estimatedGrossProfit:snapshot,
+        id:pendingCosting.id, revision:pendingCosting.revision, estimatedGrossProfit:snapshot, internalCosting:costing,
         total:document.getElementById('grandTotal').textContent,
         parts:Number(document.getElementById('materialCost').textContent.replace(/[^0-9.-]/g,''))
       })});
@@ -164,11 +164,12 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
       uiYear = year;
       ui.value = ({'2026':'6.2','2027':'5.4'})[year] ?? '';
     }
-    snapshot = undefined;
+    snapshot = costing = undefined;
     const team = [...rows.children];
     if (!team.length) { output.textContent = 'Add the technicians and their actual hours to estimate profit.'; return; }
     if (ui.value === '' || !ui.validity.valid) { output.textContent = 'Enter a valid California UI rate.'; return; }
     let wages = 0, taxes = 0;
+    const inputs = [];
     const selected = new Set();
     for (const row of team) {
       const [tech, rate, regular, overtime] = row.querySelectorAll('select,input');
@@ -177,6 +178,7 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
         return;
       }
       selected.add(tech.value);
+      inputs.push({name:tech.value,rate:Number(rate.value),regular:Number(regular.value),overtime:Number(overtime.value)});
       const pay = Number(rate.value) * (Number(regular.value) + 1.5 * Number(overtime.value));
       const ytd = 0; // Job estimate, not a year-to-date payroll calculation.
       wages += pay;
@@ -186,9 +188,10 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
     const sales = amount('grandTotal'), parts = amount('materialCost');
     const profit = sales - wages - taxes - parts;
     snapshot = { amount: Number(profit.toFixed(2)), margin: sales > 0 ? Number((100 * profit / sales).toFixed(1)) : null, assumedYtd: true };
+    costing = {uiRate:Number(ui.value),sales,parts,wages:Number(wages.toFixed(2)),taxes:Number(taxes.toFixed(2)),team:inputs};
     output.textContent = 'Invoice: ' + currency.format(sales) + ' · Wages: ' + currency.format(wages) + ' · Employer taxes: ' + currency.format(taxes) + ' · Parts at cost: ' + currency.format(parts) + ' · Estimated gross profit: ' + currency.format(profit) + (sales > 0 ? ' (' + (100 * profit / sales).toFixed(1) + '% margin)' : '') + ' · Annual wage caps already reached on prior jobs are not tracked; taxes may be overstated.';
   }
-  document.getElementById('profitAdd').onclick = () => {
+  function addCostingTech(saved) {
     const row = document.createElement('fieldset');
     row.innerHTML = '<legend>Technician cost</legend><label>Technician <select><option value="">Choose a technician</option><option>Austin</option><option>Brett</option><option>Dennis</option><option>Francisco</option><option>Jeff</option><option>Jose</option><option>Ricci</option></select></label><label>Base hourly wage <input type="number" min="0" step="0.01"></label><label>Regular hours <input type="number" min="0" step="any"></label><label>Overtime hours (1.5×) <input type="number" min="0" step="any"></label><button type="button" class="secondary">Remove technician</button>';
     row.querySelector('button').onclick = () => { row.remove(); update(); };
@@ -206,15 +209,45 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
       update();
     };
     rows.append(row);
-    row.querySelector('select').focus();
+    if (saved) {
+      if (![...techSelect.options].some(option => option.value === saved.name)) techSelect.add(new Option(saved.name,saved.name));
+      techSelect.value = saved.name;
+      const [wage,regular,overtime] = row.querySelectorAll('input');
+      wage.value = saved.rate;
+      regular.value = saved.regular;
+      overtime.value = saved.overtime;
+    } else techSelect.focus();
+  }
+  document.getElementById('profitAdd').onclick = () => { addCostingTech(); update(); };
+  function restoreCosting(record) {
+    const saved = record.internalCosting;
+    const profit = record.invoice.estimatedGrossProfit;
+    if (!saved) {
+      if (profit) rateStatus.textContent += ' This older estimate saved only ' + currency.format(profit.amount) + '. Re-enter the hours to save a breakdown.';
+      return;
+    }
+    rows.replaceChildren();
     update();
+    ui.value = saved.uiRate;
+    saved.team.forEach(addCostingTech);
+    if (profit) rateStatus.textContent += ' Saved breakdown: Invoice ' + currency.format(saved.sales) + ' · Wages ' + currency.format(saved.wages) + ' · Employer taxes ' + currency.format(saved.taxes) + ' · Parts ' + currency.format(saved.parts) + ' · Profit ' + currency.format(profit.amount) + (profit.margin == null ? '' : ' (' + profit.margin + '% margin)') + '.';
+    update();
+  }
+  const originalLoadInvoice = loadInvoice;
+  loadInvoice = function(invoice,id,status) {
+    originalLoadInvoice(invoice,id,status);
+    if (!id || status === 'pending') return;
+    fetch('/api/invoice-approvals?costing=1&id=' + encodeURIComponent(id),{cache:'no-store'})
+      .then(response => { if (!response.ok) throw Error(); return response.json(); })
+      .then(record => { if (currentInvoiceId === id && jobKey() === String(invoice.tracking || '').trim()) { rateStatus.textContent = ''; restoreCosting(record); } })
+      .catch(() => { if (currentInvoiceId === id) rateStatus.textContent = 'Saved costing breakdown could not be loaded.'; });
   };
   panel.addEventListener('input', update);
   const originalInvoiceData = invoiceData;
   invoiceData = function() {
     const invoice = originalInvoiceData();
     update();
-    if (snapshot) invoice.estimatedGrossProfit = snapshot;
+    if (snapshot) { invoice.estimatedGrossProfit = snapshot; invoice.internalCosting = costing; }
     return invoice;
   };
   const approvalButton = document.getElementById('emailApproval');
