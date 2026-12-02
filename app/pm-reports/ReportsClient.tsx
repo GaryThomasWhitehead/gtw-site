@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import styles from "./reports.module.css";
 import PartsOrderEditor from "./PartsOrderEditor";
-import { legacyPartOrder, partOrderTracking, type PartOrder, type TrackingPartOrders } from "@/lib/partsOrders";
+import { legacyPartOrder, partOrderTracking, supplierWebsiteUrl, type PartOrder, type TrackingPartOrders } from "@/lib/partsOrders";
 
 type Category = "all" | "regular" | "proposed" | "pm" | "tugger" | "gas";
 type TuggerView = "reports" | "history";
@@ -1331,7 +1331,7 @@ export default function ReportsClient() {
                   return <tr key={`${report.id}-${index}`}>
                   <td><strong>{report.customerName || report.facilityId || "Not recorded"}</strong>{report.facilityAddress && <small>{report.facilityAddress}</small>}</td>
                   <td>{report.trackingNumber || "Not recorded"}</td>
-                  <td>{legacy && <small>Previous order note</small>}{part.description}</td>
+                  <td>{legacy && <small>Previous order note</small>}{part.description}{supplierWebsiteUrl(part.supplierWebsite) && <small><a href={supplierWebsiteUrl(part.supplierWebsite)} target="_blank" rel="noopener noreferrer">Supplier website</a></small>}</td>
                   <td>{part.price ? Number(part.price).toLocaleString("en-US", { style: "currency", currency: "USD" }) : "Not recorded"}</td>
                   <td>{part.orderedOn || "Not recorded"}</td>
                   <td>{part.expectedOn || "Not recorded"}</td>

@@ -43,6 +43,7 @@ export default function PartsOrderEditor({ orders, legacyNote, startWithPart = f
       <legend>Part {index + 1}</legend>
       <label>Part description<input maxLength={500} value={part.description} onChange={event => edit(index, { description: event.target.value })} /></label>
       <label>Price (USD)<input type="number" inputMode="decimal" min="0" step="0.01" value={part.price} onChange={event => edit(index, { price: event.target.value })} /></label>
+      <label>Supplier website (optional)<input inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={2048} placeholder="supplier.com or a product page link" value={part.supplierWebsite ?? ""} onChange={event => edit(index, { supplierWebsite: event.target.value })} /></label>
       <label>Ordered date<input type="date" value={part.orderedOn} onChange={event => edit(index, { orderedOn: event.target.value })} /></label>
       <label>Expected delivery<input type="date" min={part.orderedOn || undefined} value={part.expectedOn} onChange={event => edit(index, { expectedOn: event.target.value })} /></label>
       <label className={styles.partReceived}><input type="checkbox" checked={part.received} onChange={event => edit(index, { received: event.target.checked })} />Received</label>

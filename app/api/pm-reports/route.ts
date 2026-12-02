@@ -545,7 +545,7 @@ export async function PATCH(request: NextRequest) {
   if (!rows.length) return NextResponse.json({ error: "Report not found" }, { status: 404 });
   if (partsOrdersUpdate !== undefined) {
     const previous = rows[0].data?.partsOrders ?? [];
-    const snapshot = (orders: PartOrder[]) => JSON.stringify(orders.map(({ description, price, orderedOn, expectedOn, received }) => [description, price, orderedOn, expectedOn, received]));
+    const snapshot = (orders: PartOrder[]) => JSON.stringify(orders.map(({ description, price, orderedOn, expectedOn, received, supplierWebsite }) => [description, price, orderedOn, expectedOn, received, supplierWebsite || ""]));
     if (snapshot(previousPartsOrders) !== snapshot(previous)) {
       return NextResponse.json({ error: "The saved part orders changed. Reload the reports and try again." }, { status: 409 });
     }
