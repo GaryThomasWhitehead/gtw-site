@@ -37,7 +37,7 @@ function sealCosting(value: any) {
     || ![value.uiRate, value.sales, value.parts, value.wages, value.taxes].every(valid)
     || value.team.some((t: any) => !t || typeof t.name !== "string" || !t.name.trim() || t.name.length > 60 || ![t.rate,t.regular,t.overtime].every(valid))) throw new Error("Invalid costing breakdown.");
   const { uiRate, sales, parts, wages, taxes } = value;
-  const team = value.team.map(({name,rate,regular,overtime}: any) => ({name,rate,regular,overtime}));
+  const team = value.team.map(({name,rate,regular,overtime,contractor}: any) => ({name,rate,regular,overtime,contractor: contractor === true}));
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", costingKey(), iv);
   const body = Buffer.concat([cipher.update(JSON.stringify({uiRate,sales,parts,wages,taxes,team}), "utf8"), cipher.final()]);

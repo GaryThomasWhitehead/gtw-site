@@ -69,6 +69,12 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   const saveRates = panel.querySelector('#profitSaveRates');
   const rateUrl = '/invoice-creator?costingRates=1';
   let rates = {}, snapshot, costing;
+  function applyRate(row) {
+    const [tech,wage,,,contractor] = row.querySelectorAll('select,input');
+    const entry = Object.hasOwn(rates,tech.value) ? rates[tech.value] : undefined;
+    wage.value = typeof entry === 'number' ? entry : entry?.rate ?? '';
+    contractor.checked = entry?.contractor === true;
+  }
   let pendingCosting;
   const pendingSave = panel.querySelector('#profitSavePending');
   const approvalList = document.getElementById('approvalList');
@@ -139,7 +145,7 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
     rates = await response.json();
     for (const row of rows.children) {
       const [tech, wage] = row.querySelectorAll('select,input');
-      if (!wage.value && rates[tech.value]) wage.value = rates[tech.value];
+      if (!wage.value && Object.hasOwn(rates,tech.value)) applyRate(row);
     }
     saveRates.disabled = false;
     update();
@@ -147,8 +153,8 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   saveRates.onclick = async () => {
     const next = {...rates};
     for (const row of rows.children) {
-      const [tech, wage] = row.querySelectorAll('select,input');
-      if (tech.value && Number(wage.value) > 0) next[tech.value] = Number(wage.value);
+      const [tech,wage,,,contractor] = row.querySelectorAll('select,input');
+      if (tech.value && Number(wage.value) > 0) Object.defineProperty(next,tech.value,{value:{rate:Number(wage.value),contractor:contractor.checked},enumerable:true,configurable:true,writable:true});
     }
     saveRates.disabled = true;
     try {
@@ -176,17 +182,17 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
     const inputs = [];
     const selected = new Set();
     for (const row of team) {
-      const [tech, rate, regular, overtime] = row.querySelectorAll('select,input');
+      const [tech, rate, regular, overtime, contractor] = row.querySelectorAll('select,input');
       if (!tech.value || selected.has(tech.value) || !(Number(rate.value) > 0) || !(Number(regular.value) + Number(overtime.value) > 0) || [rate,regular,overtime].some(input => !input.validity.valid)) {
         output.textContent = 'Select each technician once and enter their hourly wage and hours worked.';
         return;
       }
       selected.add(tech.value);
-      inputs.push({name:tech.value,rate:Number(rate.value),regular:Number(regular.value),overtime:Number(overtime.value)});
-      const pay = Number(rate.value) * (Number(regular.value) + 1.5 * Number(overtime.value));
+      inputs.push({name:tech.value,rate:Number(rate.value),regular:Number(regular.value),overtime:Number(overtime.value),contractor:contractor.checked});
+      const pay = Number(rate.value) * (Number(regular.value) + (contractor.checked ? 1 : 1.5) * Number(overtime.value));
       const ytd = 0; // Job estimate, not a year-to-date payroll calculation.
       wages += pay;
-      taxes += pay * .0145 + capped(pay, ytd, 184500) * .062 + capped(pay, ytd, 7000) * (Number(ui.value) / 100 + .021 + .001);
+      if (!contractor.checked) taxes += pay * .0145 + capped(pay, ytd, 184500) * .062 + capped(pay, ytd, 7000) * (Number(ui.value) / 100 + .021 + .001);
     }
     const amount = id => Number(document.getElementById(id).textContent.replace(/[^0-9.-]/g, ''));
     const approvedInvoice = pendingCosting?.status === 'approved' ? pendingCosting.invoice : null;
@@ -199,9 +205,12 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
   }
   function addCostingTech(saved) {
     const row = document.createElement('fieldset');
-    row.innerHTML = '<legend>Technician cost</legend><label>Technician <select><option value="">Choose a technician</option><option>Austin</option><option>Brett</option><option>Dennis</option><option>Francisco</option><option>Jeff</option><option>Jose</option><option>Ricci</option></select></label><label>Base hourly wage <input type="number" min="0" step="0.01"></label><label>Regular hours <input type="number" min="0" step="any"></label><label>Overtime hours (1.5×) <input type="number" min="0" step="any"></label><button type="button" class="secondary">Remove technician</button>';
+    row.innerHTML = '<legend>Technician cost</legend><label>Technician <select><option value="">Choose a technician</option><option>Austin</option><option>Brett</option><option>Dennis</option><option>Francisco</option><option>Jeff</option><option>Jose</option><option>Ricci</option></select></label><label>Base hourly wage <input type="number" min="0" step="0.01"></label><label>Regular hours <input type="number" min="0" step="any"></label><label>Overtime hours (employees: 1.5×) <input type="number" min="0" step="any"></label><button type="button" class="secondary">Remove technician</button>';
     row.querySelector('button').onclick = () => { row.remove(); update(); };
     const techSelect = row.querySelector('select');
+    const contractorField = document.createElement('label');
+    contractorField.innerHTML = '<input type="checkbox" style="width:auto"> 1099 contractor (straight-time rate, no employer payroll taxes)';
+    row.querySelector('button').before(contractorField);
     for (const name of Object.keys(rates)) if (![...techSelect.options].some(option => option.value === name)) techSelect.add(new Option(name,name));
     techSelect.add(new Option('Add a new technician…','__new__'));
     techSelect.onchange = event => {
@@ -211,17 +220,18 @@ document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListen
         if (![...techSelect.options].some(option => option.value === name)) techSelect.add(new Option(name,name));
         techSelect.value = name;
       }
-      row.querySelector('input').value = Object.hasOwn(rates,techSelect.value) ? rates[techSelect.value] : '';
+      applyRate(row);
       update();
     };
     rows.append(row);
     if (saved) {
       if (![...techSelect.options].some(option => option.value === saved.name)) techSelect.add(new Option(saved.name,saved.name));
       techSelect.value = saved.name;
-      const [wage,regular,overtime] = row.querySelectorAll('input');
+      const [wage,regular,overtime,contractor] = row.querySelectorAll('input');
       wage.value = saved.rate;
       regular.value = saved.regular;
       overtime.value = saved.overtime;
+      contractor.checked = saved.contractor === true;
     } else techSelect.focus();
   }
   document.getElementById('profitAdd').onclick = () => { addCostingTech(); update(); };
