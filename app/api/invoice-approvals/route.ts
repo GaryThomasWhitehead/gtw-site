@@ -176,8 +176,11 @@ export async function GET(request: NextRequest) {
           let costingTotals;
           if (record.costingSealed) {
             try {
-              const { wages, taxes, parts } = openCosting(record.costingSealed);
-              if ([wages,taxes,parts].every(Number.isFinite)) costingTotals = {wages,taxes,parts};
+              const { wages, taxes, parts, team } = openCosting(record.costingSealed);
+              const hours = Array.isArray(team) && team.length > 0 && team.every(member => member && [member.regular, member.overtime].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0))
+                ? team.reduce((sum, member) => sum + member.regular + member.overtime, 0)
+                : undefined;
+              if ([wages,taxes,parts].every(Number.isFinite)) costingTotals = {wages,taxes,parts,hours};
             } catch { /* Keep the invoice visible if its costing cannot be opened. */ }
           }
           archive.push({...publicRecord(record), costingTotals});

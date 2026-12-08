@@ -8,7 +8,7 @@ type Approval = {
   status: string;
   updatedAt: string;
   invoice: { invoiceNumber?: string; location?: string; address?: string; tracking?: string; completed?: string; technicians?: string; category?: string; summary?: string; totals?: { grand?: string }; estimatedGrossProfit?: { amount: number; margin: number | null } };
-  costingTotals?: { wages: number; taxes: number; parts: number };
+  costingTotals?: { wages: number; taxes: number; parts: number; hours?: number };
   reviewers?: { name?: string; decision?: string; reason?: string; decidedAt?: string }[];
 };
 const money = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
@@ -33,6 +33,7 @@ export default function ApprovedInvoicesPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [period, setPeriod] = useState("all");
+  const [overheadRate, setOverheadRate] = useState("43.00");
 
   useEffect(() => {
     setProfitView(new URLSearchParams(window.location.search).get("view") === "profit");
@@ -86,9 +87,19 @@ export default function ApprovedInvoicesPage() {
       sum.taxes += costs.taxes;
       sum.parts += costs.parts;
       sum.profit += profit;
+      if (typeof costs.hours === "number" && Number.isFinite(costs.hours)) {
+        sum.hours += costs.hours;
+        sum.withHours++;
+        sum.hoursIncome += revenue;
+        sum.hoursProfit += profit;
+      }
     }
     return sum;
-  }, {income:0,missingIncome:0,costedIncome:0,wages:0,taxes:0,parts:0,profit:0,complete:0,knownProfit:0,withProfit:0}), [filtered]);
+  }, {income:0,missingIncome:0,costedIncome:0,wages:0,taxes:0,parts:0,profit:0,complete:0,knownProfit:0,withProfit:0,hours:0,withHours:0,hoursIncome:0,hoursProfit:0}), [filtered]);
+  const rate = Number(overheadRate);
+  const validRate = overheadRate.trim() !== "" && Number.isFinite(rate) && rate >= 0;
+  const overhead = Math.round(totals.hours * rate * 100) / 100;
+  const net = totals.hoursProfit - overhead;
 
   async function emailCopy(record: Approval) {
     setSendingId(record.id);
@@ -134,6 +145,18 @@ export default function ApprovedInvoicesPage() {
           <div><dt>Total estimated costs</dt><dd>{money(totals.wages + totals.taxes + totals.parts)}</dd></div>
           <div><dt>Estimated gross profit</dt><dd>{money(totals.profit)}{totals.costedIncome > 0 ? ` (${(100 * totals.profit / totals.costedIncome).toFixed(1)}%)` : ""}</dd></div>
         </dl>}
+        {profitView && <section className="overheadTotals" aria-label="Overhead and net profit">
+          <h2>Overhead and estimated net profit</h2>
+          <label>Overhead per hour ($) <input type="number" min="0" step="0.01" value={overheadRate} onChange={event => setOverheadRate(event.target.value)} /></label>
+          <p>Based on {totals.withHours} of {filtered.length} invoices shown with saved work hours and profit. Regular and overtime hours each count once.</p>
+          <dl>
+            <div><dt>Total saved work hours</dt><dd>{totals.withHours ? totals.hours.toLocaleString("en-US", {maximumFractionDigits: 4}) : "Not recorded"}</dd></div>
+            <div><dt>A · Estimated gross profit</dt><dd>{totals.withHours ? money(totals.hoursProfit) : "—"}</dd></div>
+            <div><dt>B · Hours × overhead rate</dt><dd>{totals.withHours && validRate ? money(overhead) : "—"}</dd></div>
+            <div><dt>C · Estimated net profit (A − B)</dt><dd>{totals.withHours && validRate ? money(net) : "—"}</dd></div>
+            <div><dt>Estimated net margin</dt><dd>{totals.withHours && validRate && totals.hoursIncome > 0 ? (100 * net / totals.hoursIncome).toFixed(1) + "%" : "—"}</dd></div>
+          </dl>
+        </section>}
       </section>}
       {profitView ? <div className="profitSheet"><table>
         <thead><tr>{["Tracking #","Location","Invoice #","Approved","Income","Wages","Employer taxes","Parts","Total costs","Est. profit","Margin","Actions"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
@@ -159,6 +182,7 @@ export default function ApprovedInvoicesPage() {
       </div>}
     </section>
     <style jsx>{`
+      .overheadTotals{border-top:1px solid #cbd8e4;padding-top:14px;margin-top:14px}.overheadTotals input{padding:7px;border:1px solid #b9c9d8;border-radius:8px;width:100px;font:inherit}
       .profitFilters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.profitFilters label{display:grid;gap:5px;font-weight:700}.profitFilters input,.profitFilters select,.profitFilters button{padding:9px;border:1px solid #b9c9d8;border-radius:8px;font:inherit}.profitFilters button{cursor:pointer}.profitSheet{overflow:auto;border:1px solid #cbd8e4;border-radius:12px;background:white}.profitSheet table{border-collapse:collapse;width:100%;white-space:nowrap}.profitSheet th,.profitSheet td{padding:10px;border-bottom:1px solid #dbe5ee;text-align:left}.profitSheet thead{background:#143f68;color:white}.profitSheet td:nth-child(n+5){text-align:right;font-variant-numeric:tabular-nums}.archivePage nav{flex-wrap:wrap}
       .runningTotals{padding:16px 18px;margin-bottom:18px;background:white;border:1px solid #cbd8e4;border-radius:14px}.runningTotals h2{font-size:19px;margin:0 0 8px;color:#143f68}.runningTotals dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.runningTotals dd{margin:4px 0 0;font-weight:800}
       .archivePage{min-height:100vh;background:#edf3f7;color:#172b3d;font:15px Arial,sans-serif}header{background:linear-gradient(110deg,#32105f,#4a148c);color:white;padding:20px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}header p{margin:0 0 4px;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}h1{margin:0}nav{display:flex;gap:10px}nav a,.rowActions a,.rowActions button{border:0;border-radius:9px;padding:11px 15px;font-weight:800;text-decoration:none;cursor:pointer}nav a{background:white;color:#4a148c}.archiveWrap{max-width:1100px;margin:auto;padding:28px 16px 70px}.archiveTools{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px}.archiveTools strong{font-size:30px;color:#143f68}.archiveTools input{width:min(480px,100%);padding:13px;border:1px solid #b9c9d8;border-radius:10px;font:inherit}.message,.empty{padding:16px;border-radius:10px;background:white;color:#60758a}.invoiceList{display:grid;gap:12px}.invoiceList article{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px;background:white;border:1px solid #cbd8e4;border-radius:14px;box-shadow:0 4px 15px #1734530c}.invoiceList h2{margin:0 0 7px;color:#143f68;font-size:19px}.invoiceList p{margin:4px 0;color:#60758a}.invoiceList small{display:block;margin-top:7px;color:#08785c;font-weight:800}.rowActions{display:flex;gap:8px}.rowActions a{background:#1670ad;color:white}.rowActions button{background:#e7f1fa;color:#143f68}.rowActions button:disabled{opacity:.6;cursor:wait}@media(max-width:700px){header,.archiveTools,.invoiceList article{align-items:stretch;flex-direction:column}.archiveTools input{width:100%}.rowActions{flex-direction:column}.rowActions a,.rowActions button{text-align:center}}
