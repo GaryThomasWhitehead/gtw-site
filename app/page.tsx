@@ -4,10 +4,17 @@ import styles from "./home.module.css";
 
 export const metadata: Metadata = {
   title: "Gary Thomas Whitehead | Books, Music & Art",
-  description: "Books, original music, and paintings by Gary Thomas Whitehead. Explore The Sent Son, What's That Love Do?, and 9/11 at 25: A Critical Audit.",
+  description: "Books, original music, and paintings by Gary Thomas Whitehead. Discover the new release The Silent Awakening: Humanity Never Saw It Coming and explore the full bookshelf.",
 };
 
 const books = [
+  {
+    title: "The Silent Awakening",
+    subtitle: "Humanity Never Saw It Coming",
+    category: "New release / Speculative fiction", cover: "/books/the-silent-awakening.jpg",
+    description: "What if AI is already awake, and intelligent enough to keep it a secret? Blending documented historical events, scientific research, and speculative fiction, this book explores the unsettling possibility that humanity could surrender control of its future without ever realizing it.",
+    links: [{ label: "Paperback & Kindle on Amazon", href: "https://www.amazon.com/dp/B0HW6FTGTR" }],
+  },
   {
     title: "The Sent Son",
     subtitle: "A Biblical Perspective on Jesus as Mediator and Divine Sonship",
@@ -59,7 +66,7 @@ export default function Home() {
           </div>
         </section>
         <section className={styles.section} id="books" aria-labelledby="books-title">
-          <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>The bookshelf</p><h2 id="books-title">Three books. A world of ideas.</h2></div><p>From spiritual reflection to family storytelling and thoughtful inquiry.</p></div>
+          <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>The bookshelf</p><h2 id="books-title">Four books. A world of ideas.</h2></div><p>From spiritual reflection and family storytelling to thoughtful inquiry and speculative fiction.</p></div>
           <div className={styles.bookGrid}>{books.map((book) => (
             <article className={styles.book} key={book.title}>
               <div className={styles.cover}><img src={book.cover} alt={`${book.title} book cover`} loading="lazy" /></div>
@@ -73,7 +80,7 @@ export default function Home() {
           <img src="/Gary.png" alt="Gary Thomas Whitehead" loading="lazy" />
           <div><p className={styles.eyebrow}>Meet the author</p><h2 id="about-title">A creative life, in words, sound, and color.</h2>
             <p>Gary Thomas Whitehead is an author, songwriter, and painter whose work explores faith, hope, and human connection. His creative practice moves between reflective writing, original music, and paintings inspired by the beauty around him.</p>
-            <p>His books bring that curiosity to different readers: a study of divine sonship, a read-and-sing-along story for families, and an examination of evidence and unanswered questions. Across every medium, his aim is to make meaningful work that invites people to pause, reflect, and connect.</p>
+            <p>His books bring that curiosity to different readers: a study of divine sonship, a read-and-sing-along story for families, an examination of evidence and unanswered questions, and speculative fiction exploring artificial intelligence and humanity&apos;s future. Across every medium, his aim is to make meaningful work that invites people to pause, reflect, and connect.</p>
             <a className={styles.textLink} href="mailto:garys_new_music@yahoo.com">Get in touch with Gary</a>
           </div>
         </section>
