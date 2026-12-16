@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { Mail, Play } from "lucide-react";
 import PayPalDonation from "@/components/PayPalDonation";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
-  title: "Gary Thomas Whitehead | Books, Music & Art",
-  description: "Books, original music, and paintings by Gary Thomas Whitehead. Discover the new release The Silent Awakening: Humanity Never Saw It Coming and explore the full bookshelf.",
+  title: "Gary Thomas Whitehead | Songwriter, Author & Painter",
+  description: "Original songs by Gary Thomas Whitehead, available for recording by other artists and music licensing inquiries. Listen to the catalog and explore his books and paintings.",
 };
+
+const songInquiryHref = `mailto:garys_new_music@yahoo.com?subject=${encodeURIComponent("Song recording or licensing inquiry")}&body=${encodeURIComponent("Song title or listening link:\n\nArtist / company:\n\nProject and intended use:\n\nTimeline:\n\nContact details:\n")}`;
 
 const books = [
   {
@@ -51,7 +54,7 @@ export default function Home() {
       <header className={styles.header}>
         <a className={styles.brand} href="#home">Gary Thomas Whitehead<span>Author / Songwriter / Painter</span></a>
         <nav aria-label="Main navigation">
-          <a href="#books">Books</a><a href="#about">About</a><a href="#music">Music</a><a href="#art">Art</a><a href="#contact">Contact</a>
+          <a href="#music">Music & Licensing</a><a href="#books">Books</a><a href="#about">About</a><a href="#art">Art</a><a href="#contact">Contact</a>
           <a className={styles.pokerLink} href="https://www.getfeltedpoker.com" target="_blank" rel="noopener noreferrer">Get Felted Poker</a>
         </nav>
       </header>
@@ -59,10 +62,33 @@ export default function Home() {
         <section className={styles.hero} id="home" aria-labelledby="title">
           <img className={styles.heroImage} src="/new.jpg" alt="" fetchPriority="high" />
           <div className={styles.heroContent}>
-            <p className={styles.eyebrow}>Books / Music / Art</p>
+            <p className={styles.eyebrow}>Original songs / Books / Art</p>
             <h1 id="title">Gary Thomas<br />Whitehead</h1>
-            <p>Stories, songs, and paintings shaped by faith, curiosity, and connection.</p>
-            <a className={styles.primaryLink} href="#books">Explore the books</a>
+            <p>Stories, songs, and paintings shaped by faith, curiosity, and connection. Original songs available for recording by other artists and licensing for film, television, and other media.</p>
+            <div className={styles.heroActions}>
+              <a className={styles.primaryLink} href="#music"><Play size={17} aria-hidden="true" />Listen to the songs</a>
+              <a className={styles.heroInquiry} href={songInquiryHref}>Recording & licensing inquiries</a>
+            </div>
+          </div>
+        </section>
+        <section className={styles.section} id="music" aria-labelledby="music-title">
+          <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>The songwriting catalog</p><h2 id="music-title">Original songs, ready for a new voice.</h2></div><p>Available for artist recordings and music licensing inquiries.</p></div>
+          <div className={styles.musicIntro}>
+            <p>Gary&apos;s original songs are available for consideration by recording artists, record labels, publishers, production companies, and music supervisors. Explore the catalog for your next recording or screen project.</p>
+            <a className={styles.primaryLink} href={songInquiryHref}><Mail size={18} aria-hidden="true" />Discuss a song or project</a>
+          </div>
+          <iframe className={styles.player} title="Gary Whitehead's original songwriting catalog on SoundCloud" height="450" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/user-747949669&auto_play=false&hide_related=true&show_comments=false&show_reposts=false" />
+          <div className={styles.platforms}>
+            <a href="https://soundcloud.com/user-747949669" target="_blank" rel="noopener noreferrer">Full catalog on SoundCloud</a>
+            <a href="https://www.youtube.com/channel/UC8sxDC0vLnUeR2VQmK3qyVg" target="_blank" rel="noopener noreferrer">YouTube</a>
+            <a href="https://www.facebook.com/people/Gary-Whiteheads-Latest-Song-Release/61556807271098/" target="_blank" rel="noopener noreferrer">Latest releases on Facebook</a>
+          </div>
+          <details className={styles.spotify}><summary>Listen on Spotify</summary><div className={styles.platforms}>
+            {["0Ffx93cnY4aH22LsxbNmPX", "2MhxbQJUh5pctqpUcpNg5o", "3sxMPsVrsSbsOEEmhdZosP", "6U1wxC6Wv6nUbBEGv3nhXN"].map((id, index) => <a href={`https://open.spotify.com/artist/${id}`} key={id} target="_blank" rel="noopener noreferrer">Artist collection {index + 1}</a>)}
+          </div></details>
+          <div className={styles.licensing}>
+            <div><p className={styles.eyebrow}>Recording & licensing</p><h3>Have a song in mind?</h3><p>For an artist recording or a placement in film, television, advertising, or other media, contact Gary to discuss the song, rights availability, and project terms.</p></div>
+            <div><p>Include the song title or listening link, your artist or company name, the intended use, and your timeline.</p><a className={styles.textLink} href={songInquiryHref}>Email Gary about recording or licensing</a></div>
           </div>
         </section>
         <section className={styles.section} id="books" aria-labelledby="books-title">
@@ -84,18 +110,6 @@ export default function Home() {
             <a className={styles.textLink} href="mailto:garys_new_music@yahoo.com">Get in touch with Gary</a>
           </div>
         </section>
-        <section className={styles.section} id="music" aria-labelledby="music-title">
-          <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Original recordings</p><h2 id="music-title">Music with a story to tell.</h2></div><p>Listen to Gary&apos;s original songs of inspiration and storytelling.</p></div>
-          <iframe className={styles.player} title="Gary Whitehead on SoundCloud" height="300" loading="lazy" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/user-747949669&auto_play=false&hide_related=true&show_comments=false&show_reposts=false" />
-          <div className={styles.platforms}>
-            <a href="https://soundcloud.com/user-747949669" target="_blank" rel="noopener noreferrer">SoundCloud</a>
-            <a href="https://www.youtube.com/channel/UC8sxDC0vLnUeR2VQmK3qyVg" target="_blank" rel="noopener noreferrer">YouTube</a>
-            <a href="https://www.facebook.com/people/Gary-Whiteheads-Latest-Song-Release/61556807271098/" target="_blank" rel="noopener noreferrer">Latest releases on Facebook</a>
-          </div>
-          <details className={styles.spotify}><summary>Listen on Spotify</summary><div className={styles.platforms}>
-            {["0Ffx93cnY4aH22LsxbNmPX", "2MhxbQJUh5pctqpUcpNg5o", "3sxMPsVrsSbsOEEmhdZosP", "6U1wxC6Wv6nUbBEGv3nhXN"].map((id, index) => <a href={`https://open.spotify.com/artist/${id}`} key={id} target="_blank" rel="noopener noreferrer">Artist collection {index + 1}</a>)}
-          </div></details>
-        </section>
         <section className={styles.section} id="art" aria-labelledby="art-title">
           <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Selected paintings</p><h2 id="art-title">Another way of seeing.</h2></div><a className={styles.textLink} href="https://www.etsy.com/shop/GaryCreatedArt?ref=profile_header" target="_blank" rel="noopener noreferrer">Browse Gary Created Art on Etsy</a></div>
           <div className={styles.artGrid}>
@@ -109,7 +123,7 @@ export default function Home() {
           </div>
           <video controls preload="none" aria-label="Not for Sale awareness film"><source src="/videos/not-for-sale.mp4" type="video/mp4" />Your browser does not support video playback.</video>
         </section>
-        <section className={`${styles.section} ${styles.contact}`} id="contact" aria-labelledby="contact-title"><p className={styles.eyebrow}>Stay connected</p><h2 id="contact-title">Let&apos;s start a conversation.</h2><p>For book inquiries, conversations about art, or a note about the music.</p><a className={styles.primaryLink} href="mailto:garys_new_music@yahoo.com">Email Gary</a></section>
+        <section className={`${styles.section} ${styles.contact}`} id="contact" aria-labelledby="contact-title"><p className={styles.eyebrow}>Stay connected</p><h2 id="contact-title">Let&apos;s start a conversation.</h2><p>For song recording and licensing requests, book inquiries, or conversations about art.</p><a className={styles.primaryLink} href="mailto:garys_new_music@yahoo.com">Email Gary</a></section>
       </main>
       <footer className={styles.footer}><span>&copy; {new Date().getFullYear()} Gary Thomas Whitehead</span><a href="https://www.getfeltedpoker.com" target="_blank" rel="noopener noreferrer">Get Felted Poker</a><a href="#home">Back to top</a></footer>
     </div>
