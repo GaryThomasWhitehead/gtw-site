@@ -106,7 +106,7 @@ export default function Home() {
         </section>
         <section className={`${styles.section} ${styles.awareness}`} aria-labelledby="awareness-title">
           <div><p className={styles.eyebrow}>A cause close to the heart</p><h2 id="awareness-title">Not for Sale</h2><p>Created to raise awareness of human trafficking and support efforts to protect victims and restore families.</p>
-            <p>Before contributing, you can <a style={{ textDecoration: "underline" }} href={`mailto:${contactEmail}?subject=Not%20for%20Sale%20funding&body=Who%20receives%20my%20contribution%20and%20how%20will%20it%20be%20used%3F`}>ask Gary who receives the funds and how they’re used</a>.</p>
+            <p>Donations to Not for Sale will be distributed among several nonprofit organizations working to combat human trafficking. You can <a style={{ textDecoration: "underline" }} href={`mailto:${contactEmail}?subject=Not%20for%20Sale%20funding&body=Who%20receives%20my%20contribution%20and%20how%20will%20it%20be%20used%3F`}>ask Gary about the recipient organizations</a>.</p>
             <a className={styles.textLink} href="https://square.link/u/nT8KgBJA" target="_blank" rel="noopener noreferrer">Support the campaign with Square</a><PayPalDonation />
           </div>
           <video controls preload="none" aria-label="Not for Sale awareness film"><source src="/videos/not-for-sale.mp4" type="video/mp4" />Your browser does not support video playback.</video>
