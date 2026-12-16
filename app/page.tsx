@@ -8,7 +8,8 @@ export const metadata: Metadata = {
   description: "Original songs by Gary Thomas Whitehead, available for recording by other artists and music licensing inquiries. Listen to the catalog and explore his books and paintings.",
 };
 
-const songInquiryHref = `mailto:garys_new_music@yahoo.com?subject=${encodeURIComponent("Song recording or licensing inquiry")}&body=${encodeURIComponent("Song title or listening link:\n\nArtist / company:\n\nProject and intended use:\n\nTimeline:\n\nContact details:\n")}`;
+const contactEmail = process.env.PUBLIC_CONTACT_EMAIL || "garys_new_music@yahoo.com";
+const songInquiryHref = `mailto:${contactEmail}?subject=${encodeURIComponent("Song recording or licensing inquiry")}&body=${encodeURIComponent("Song title or listening link:\n\nArtist / company:\n\nProject and intended use:\n\nTimeline:\n\nContact details:\n")}`;
 
 const books = [
   {
@@ -55,7 +56,6 @@ export default function Home() {
         <a className={styles.brand} href="#home">Gary Thomas Whitehead<span>Author / Songwriter / Painter</span></a>
         <nav aria-label="Main navigation">
           <a href="#music">Music & Licensing</a><a href="#books">Books</a><a href="#about">About</a><a href="#art">Art</a><a href="#contact">Contact</a>
-          <a className={styles.pokerLink} href="https://www.getfeltedpoker.com" target="_blank" rel="noopener noreferrer">Get Felted Poker</a>
         </nav>
       </header>
       <main id="main">
@@ -107,7 +107,7 @@ export default function Home() {
           <div><p className={styles.eyebrow}>Meet the author</p><h2 id="about-title">A creative life, in words, sound, and color.</h2>
             <p>Gary Thomas Whitehead is an author, songwriter, and painter whose work explores faith, hope, and human connection. His creative practice moves between reflective writing, original music, and paintings inspired by the beauty around him.</p>
             <p>His books bring that curiosity to different readers: a study of divine sonship, a read-and-sing-along story for families, an examination of evidence and unanswered questions, and speculative fiction exploring artificial intelligence and humanity&apos;s future. Across every medium, his aim is to make meaningful work that invites people to pause, reflect, and connect.</p>
-            <a className={styles.textLink} href="mailto:garys_new_music@yahoo.com">Get in touch with Gary</a>
+            <a className={styles.textLink} href={`mailto:${contactEmail}`}>Get in touch with Gary</a>
           </div>
         </section>
         <section className={styles.section} id="art" aria-labelledby="art-title">
@@ -119,11 +119,19 @@ export default function Home() {
         </section>
         <section className={`${styles.section} ${styles.awareness}`} aria-labelledby="awareness-title">
           <div><p className={styles.eyebrow}>A cause close to the heart</p><h2 id="awareness-title">Not for Sale</h2><p>Created to raise awareness of human trafficking and support efforts to protect victims and restore families.</p>
+            <p>Before contributing, you can <a style={{ textDecoration: "underline" }} href={`mailto:${contactEmail}?subject=Not%20for%20Sale%20funding&body=Who%20receives%20my%20contribution%20and%20how%20will%20it%20be%20used%3F`}>ask Gary who receives the funds and how they’re used</a>.</p>
             <a className={styles.textLink} href="https://square.link/u/nT8KgBJA" target="_blank" rel="noopener noreferrer">Support the campaign with Square</a><PayPalDonation />
           </div>
           <video controls preload="none" aria-label="Not for Sale awareness film"><source src="/videos/not-for-sale.mp4" type="video/mp4" />Your browser does not support video playback.</video>
         </section>
-        <section className={`${styles.section} ${styles.contact}`} id="contact" aria-labelledby="contact-title"><p className={styles.eyebrow}>Stay connected</p><h2 id="contact-title">Let&apos;s start a conversation.</h2><p>For song recording and licensing requests, book inquiries, or conversations about art.</p><a className={styles.primaryLink} href="mailto:garys_new_music@yahoo.com">Email Gary</a></section>
+        <section className={`${styles.section} ${styles.contact}`} id="contact" aria-labelledby="contact-title"><p className={styles.eyebrow}>Stay connected</p><h2 id="contact-title">Let&apos;s start a conversation.</h2><p>For song recording and licensing requests, book inquiries, or conversations about art.</p><a className={styles.primaryLink} href={`mailto:${contactEmail}`}>Email Gary</a>
+          <div style={{ margin: "3rem auto 0", maxWidth: "32rem", borderTop: "1px solid #bdcdca", paddingTop: "2rem" }}>
+            <h3>New books and songs</h3>
+            <p>Get an email when Gary releases a book or a song. Send the prefilled email to join the list. Reply “unsubscribe” anytime to leave.</p>
+            <a className={styles.primaryLink} href={`mailto:${contactEmail}?subject=Subscribe&body=Please%20send%20me%20book%20and%20music%20updates.`}>Sign up by email</a>
+            <p style={{ overflowWrap: "anywhere", marginTop: "1rem" }}>Or email “Subscribe” to {contactEmail}.</p>
+          </div>
+        </section>
       </main>
       <footer className={styles.footer}><span>&copy; {new Date().getFullYear()} Gary Thomas Whitehead</span><a href="https://www.getfeltedpoker.com" target="_blank" rel="noopener noreferrer">Get Felted Poker</a><a href="#home">Back to top</a></footer>
     </div>
