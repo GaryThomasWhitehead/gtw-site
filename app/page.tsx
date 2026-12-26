@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { Mail, Play } from "lucide-react";
 import PayPalDonation from "@/components/PayPalDonation";
 import styles from "./home.module.css";
+import artworks from "./art/artworks.json";
 
 export const metadata: Metadata = {
   title: "Gary Thomas Whitehead | Songwriter, Author & Painter",
@@ -55,7 +58,7 @@ export default function Home() {
       <header className={styles.header}>
         <a className={styles.brand} href="#home">Gary Thomas Whitehead<span>Author / Songwriter / Painter</span></a>
         <nav aria-label="Main navigation">
-          <a href="#music">Music & Licensing</a><a href="#books">Books</a><a href="#about">About</a><a href="#art">Art</a><a href="#contact">Contact</a>
+          <a href="#music">Music & Licensing</a><a href="#books">Books</a><a href="#about">About</a><Link href="/art">Art</Link><a href="#contact">Contact</a>
         </nav>
       </header>
       <main id="main">
@@ -111,10 +114,11 @@ export default function Home() {
           </div>
         </section>
         <section className={styles.section} id="art" aria-labelledby="art-title">
-          <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Selected paintings</p><h2 id="art-title">Another way of seeing.</h2></div><a className={styles.textLink} href="https://www.etsy.com/shop/GaryCreatedArt?ref=profile_header" target="_blank" rel="noopener noreferrer">Browse Gary Created Art on Etsy</a></div>
+          <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Selected paintings</p><h2 id="art-title">Another way of seeing.</h2></div><Link className={styles.textLink} href="/art">View all {artworks.length} artworks</Link></div>
           <div className={styles.artGrid}>
-            <figure><img src="/trees.png" alt="Up Through the Trees, branches against a sunrise sky" loading="lazy" /><figcaption>Up Through the Trees</figcaption></figure>
-            <figure><img src="/Flames.png" alt="Flaming, an abstract pour painting on black" loading="lazy" /><figcaption>Flaming</figcaption></figure>
+            {artworks.filter(artwork => ["up-through-the-trees", "flaming"].includes(artwork.id)).map(artwork => (
+              <figure key={artwork.id}><Link href="/art"><Image src={artwork.src} width={artwork.width} height={artwork.height} sizes="(max-width: 760px) 100vw, 560px" alt={`${artwork.title}, artwork by Gary Thomas Whitehead`} /></Link><figcaption>{artwork.title}</figcaption></figure>
+            ))}
           </div>
         </section>
         <section className={`${styles.section} ${styles.awareness}`} aria-labelledby="awareness-title">
