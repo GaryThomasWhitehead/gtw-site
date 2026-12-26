@@ -21,6 +21,13 @@
     "height": 646
   },
   {
+    "id": "blue-mountains",
+    "title": "Blue Mountains",
+    "src": "/art/blue-mountains.jpg",
+    "width": 2703,
+    "height": 927
+  },
+  {
     "id": "coastal-sunrise",
     "title": "Coastal Sunrise",
     "src": "/art/coastal-sunrise.png",
@@ -180,6 +187,13 @@
     "src": "/art/red-sunset.png",
     "width": 1680,
     "height": 1247
+  },
+  {
+    "id": "storm-is-coming",
+    "title": "Storm Is Coming",
+    "src": "/art/storm-is-coming.jpg",
+    "width": 1230,
+    "height": 959
   },
   {
     "id": "summertime-mountains",
