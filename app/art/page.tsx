@@ -26,6 +26,7 @@ export default function ArtPage() {
           <span className={styles.count}>{artworks.length} artworks</span>
         </section>
         <ArtGallery />
+        <p className={styles.copyright}>&copy; Gary Thomas Whitehead. All rights reserved.</p>
       </main>
       <footer className={home.footer}><span>&copy; {new Date().getFullYear()} Gary Thomas Whitehead</span><Link href="/">Back to home</Link><a href="https://www.getfeltedpoker.com" target="_blank" rel="noopener noreferrer">Get Felted Poker</a></footer>
     </div>

@@ -1,247 +1,422 @@
 [
   {
+    "id": "20220406-074627",
+    "title": "Untitled Study",
+    "src": "/art-previews/20220406-074627.webp",
+    "width": 1023,
+    "height": 872
+  },
+  {
+    "id": "arkansas-view",
+    "title": "Arkansas View",
+    "src": "/art-previews/arkansas-view.webp",
+    "width": 794,
+    "height": 656
+  },
+  {
+    "id": "barn-in-the-mountains",
+    "title": "Barn in the Mountains",
+    "src": "/art-previews/barn-in-the-mountains.webp",
+    "width": 794,
+    "height": 640
+  },
+  {
+    "id": "beach-palm-trees",
+    "title": "Beach Palm Trees",
+    "src": "/art-previews/beach-palm-trees.webp",
+    "width": 794,
+    "height": 769
+  },
+  {
+    "id": "beach-sunrise",
+    "title": "Beach Sunrise",
+    "src": "/art-previews/beach-sunrise.webp",
+    "width": 1280,
+    "height": 950
+  },
+  {
     "id": "black-and-white-winter-scene",
     "title": "Black and White Winter Scene",
-    "src": "/art/black-and-white-winter-scene.png",
+    "src": "/art-previews/black-and-white-winter-scene.webp",
     "width": 724,
     "height": 580
   },
   {
+    "id": "black-rain",
+    "title": "Black Rain",
+    "src": "/art-previews/black-rain.webp",
+    "width": 1280,
+    "height": 447
+  },
+  {
+    "id": "blue-lake-sunrise",
+    "title": "Blue Lake Sunrise",
+    "src": "/art-previews/blue-lake-sunrise.webp",
+    "width": 1280,
+    "height": 616
+  },
+  {
     "id": "blue-lake-sunset",
     "title": "Blue Lake Sunset",
-    "src": "/art/blue-lake-sunset.png",
-    "width": 2160,
-    "height": 1035
+    "src": "/art-previews/blue-lake-sunset.webp",
+    "width": 1280,
+    "height": 613
   },
   {
     "id": "blue-mountain-lake",
     "title": "Blue Mountain Lake",
-    "src": "/art/blue-mountain-lake.png",
+    "src": "/art-previews/blue-mountain-lake.webp",
     "width": 771,
     "height": 646
   },
   {
     "id": "blue-mountains",
     "title": "Blue Mountains",
-    "src": "/art/blue-mountains.jpg",
-    "width": 2703,
-    "height": 927
+    "src": "/art-previews/blue-mountains.webp",
+    "width": 1280,
+    "height": 439
   },
   {
     "id": "coastal-sunrise",
     "title": "Coastal Sunrise",
-    "src": "/art/coastal-sunrise.png",
-    "width": 2670,
-    "height": 2022
+    "src": "/art-previews/coastal-sunrise.webp",
+    "width": 1280,
+    "height": 969
   },
   {
     "id": "end-of-the-road",
     "title": "End of the Road",
-    "src": "/art/end-of-the-road.png",
-    "width": 2527,
-    "height": 902
+    "src": "/art-previews/end-of-the-road.webp",
+    "width": 1280,
+    "height": 457
   },
   {
     "id": "fall-has-arrived",
     "title": "Fall Has Arrived",
-    "src": "/art/fall-has-arrived.png",
-    "width": 2466,
-    "height": 1795
+    "src": "/art-previews/fall-has-arrived.webp",
+    "width": 1280,
+    "height": 932
   },
   {
     "id": "flaming",
     "title": "Flaming",
-    "src": "/art/flaming.png",
-    "width": 2562,
-    "height": 2043
+    "src": "/art-previews/flaming.webp",
+    "width": 1280,
+    "height": 1021
   },
   {
     "id": "good-vs-evil",
     "title": "Good vs Evil",
-    "src": "/art/good-vs-evil.png",
+    "src": "/art-previews/good-vs-evil.webp",
     "width": 671,
     "height": 567
   },
   {
     "id": "happy-couple",
     "title": "Happy Couple",
-    "src": "/art/happy-couple.png",
+    "src": "/art-previews/happy-couple.webp",
     "width": 684,
     "height": 442
   },
   {
     "id": "lake-scene",
     "title": "Lake Scene",
-    "src": "/art/lake-scene.png",
+    "src": "/art-previews/lake-scene.webp",
     "width": 735,
     "height": 601
   },
   {
+    "id": "lake-sunset",
+    "title": "Lake Sunset",
+    "src": "/art-previews/lake-sunset.webp",
+    "width": 1280,
+    "height": 499
+  },
+  {
+    "id": "lake-tahoe",
+    "title": "Lake Tahoe",
+    "src": "/art-previews/lake-tahoe.webp",
+    "width": 1280,
+    "height": 595
+  },
+  {
     "id": "lifes-path-through-the-trees",
     "title": "Life's Path Through the Trees",
-    "src": "/art/lifes-path-through-the-trees.png",
+    "src": "/art-previews/lifes-path-through-the-trees.webp",
     "width": 744,
     "height": 1007
   },
   {
     "id": "lights-are-on",
     "title": "Lights Are On",
-    "src": "/art/lights-are-on.png",
-    "width": 2000,
-    "height": 1527
+    "src": "/art-previews/lights-are-on.webp",
+    "width": 1280,
+    "height": 977
+  },
+  {
+    "id": "lone-cabin",
+    "title": "Lone Cabin",
+    "src": "/art-previews/lone-cabin.webp",
+    "width": 794,
+    "height": 627
   },
   {
     "id": "lost-in-space",
     "title": "Lost in Space",
-    "src": "/art/lost-in-space.png",
-    "width": 1854,
-    "height": 1496
+    "src": "/art-previews/lost-in-space.webp",
+    "width": 1280,
+    "height": 1033
+  },
+  {
+    "id": "morning-lake",
+    "title": "Morning Lake",
+    "src": "/art-previews/morning-lake.webp",
+    "width": 1280,
+    "height": 906
+  },
+  {
+    "id": "morning-sunrise",
+    "title": "Morning Sunrise",
+    "src": "/art-previews/morning-sunrise.webp",
+    "width": 1280,
+    "height": 422
   },
   {
     "id": "mountain-cabin",
     "title": "Mountain Cabin",
-    "src": "/art/mountain-cabin.png",
+    "src": "/art-previews/mountain-cabin.webp",
     "width": 759,
     "height": 582
   },
   {
+    "id": "mountain-cabin-2",
+    "title": "Mountain Cabin (2)",
+    "src": "/art-previews/mountain-cabin-2.webp",
+    "width": 794,
+    "height": 617
+  },
+  {
+    "id": "mountain-sunset",
+    "title": "Mountain Sunset",
+    "src": "/art-previews/mountain-sunset.webp",
+    "width": 1280,
+    "height": 891
+  },
+  {
     "id": "mountain-view",
     "title": "Mountain View",
-    "src": "/art/mountain-view.png",
-    "width": 2877,
-    "height": 2214
+    "src": "/art-previews/mountain-view.webp",
+    "width": 1280,
+    "height": 985
   },
   {
     "id": "mountain-vineyard",
     "title": "Mountain Vineyard",
-    "src": "/art/mountain-vineyard.png",
+    "src": "/art-previews/mountain-vineyard.webp",
     "width": 775,
     "height": 636
   },
   {
     "id": "mountain-waterfall",
     "title": "Mountain Waterfall",
-    "src": "/art/mountain-waterfall.png",
-    "width": 2852,
-    "height": 2308
+    "src": "/art-previews/mountain-waterfall.webp",
+    "width": 1280,
+    "height": 1036
+  },
+  {
+    "id": "mountain-waterfall-2",
+    "title": "Mountain Waterfall (2)",
+    "src": "/art-previews/mountain-waterfall-2.webp",
+    "width": 794,
+    "height": 620
   },
   {
     "id": "mountain-winter",
     "title": "Mountain Winter",
-    "src": "/art/mountain-winter.png",
-    "width": 2812,
-    "height": 2203
+    "src": "/art-previews/mountain-winter.webp",
+    "width": 1280,
+    "height": 1003
+  },
+  {
+    "id": "new-beach",
+    "title": "New Beach",
+    "src": "/art-previews/new-beach.webp",
+    "width": 1280,
+    "height": 1050
   },
   {
     "id": "nighttime-beach",
     "title": "Nighttime Beach",
-    "src": "/art/nighttime-beach.png",
-    "width": 1982,
-    "height": 2562
+    "src": "/art-previews/nighttime-beach.webp",
+    "width": 990,
+    "height": 1280
+  },
+  {
+    "id": "nighttime-trees",
+    "title": "Nighttime Trees",
+    "src": "/art-previews/nighttime-trees.webp",
+    "width": 1280,
+    "height": 1024
   },
   {
     "id": "old-barn",
     "title": "Old Barn",
-    "src": "/art/old-barn.png",
-    "width": 2820,
-    "height": 2314
+    "src": "/art-previews/old-barn.webp",
+    "width": 1280,
+    "height": 1050
   },
   {
     "id": "orange-mountains",
     "title": "Orange Mountains",
-    "src": "/art/orange-mountains.png",
+    "src": "/art-previews/orange-mountains.webp",
     "width": 768,
     "height": 614
   },
   {
     "id": "overcast-blue-skys",
     "title": "Overcast Blue Skies",
-    "src": "/art/overcast-blue-skys.png",
+    "src": "/art-previews/overcast-blue-skys.webp",
     "width": 774,
     "height": 602
   },
   {
     "id": "prairie-storm",
     "title": "Prairie Storm",
-    "src": "/art/prairie-storm.png",
-    "width": 1911,
-    "height": 1455
+    "src": "/art-previews/prairie-storm.webp",
+    "width": 1280,
+    "height": 975
+  },
+  {
+    "id": "rainbow-sunset",
+    "title": "Rainbow Sunset",
+    "src": "/art-previews/rainbow-sunset.webp",
+    "width": 1280,
+    "height": 952
+  },
+  {
+    "id": "rainbow-sunset-1",
+    "title": "Rainbow Sunset 1",
+    "src": "/art-previews/rainbow-sunset-1.webp",
+    "width": 1280,
+    "height": 868
+  },
+  {
+    "id": "raindeer",
+    "title": "Raindeer",
+    "src": "/art-previews/raindeer.webp",
+    "width": 960,
+    "height": 1280
   },
   {
     "id": "reach-for-the-sky",
     "title": "Reach for the Sky",
-    "src": "/art/reach-for-the-sky.png",
-    "width": 2830,
-    "height": 2260
+    "src": "/art-previews/reach-for-the-sky.webp",
+    "width": 1280,
+    "height": 1022
   },
   {
     "id": "red-mountain",
     "title": "Red Mountain",
-    "src": "/art/red-mountain.png",
+    "src": "/art-previews/red-mountain.webp",
     "width": 747,
     "height": 243
   },
   {
     "id": "red-sunset",
     "title": "Red Sunset",
-    "src": "/art/red-sunset.png",
-    "width": 1680,
-    "height": 1247
+    "src": "/art-previews/red-sunset.webp",
+    "width": 1280,
+    "height": 950
+  },
+  {
+    "id": "sometime-mountains",
+    "title": "Sometime Mountains",
+    "src": "/art-previews/sometime-mountains.webp",
+    "width": 794,
+    "height": 653
   },
   {
     "id": "storm-is-coming",
     "title": "Storm Is Coming",
-    "src": "/art/storm-is-coming.jpg",
+    "src": "/art-previews/storm-is-coming.webp",
     "width": 1230,
     "height": 959
   },
   {
     "id": "summertime-mountains",
     "title": "Summertime Mountains",
-    "src": "/art/summertime-mountains.png",
-    "width": 2644,
-    "height": 2137
+    "src": "/art-previews/summertime-mountains.webp",
+    "width": 1280,
+    "height": 1035
   },
   {
     "id": "sunset-at-the-lake",
     "title": "Sunset at the Lake",
-    "src": "/art/sunset-at-the-lake.png",
+    "src": "/art-previews/sunset-at-the-lake.webp",
     "width": 767,
     "height": 620
   },
   {
+    "id": "tahoe",
+    "title": "Tahoe",
+    "src": "/art-previews/tahoe.webp",
+    "width": 1280,
+    "height": 951
+  },
+  {
+    "id": "the-forest",
+    "title": "The Forest",
+    "src": "/art-previews/the-forest.webp",
+    "width": 794,
+    "height": 1034
+  },
+  {
     "id": "the-miles-we-go",
     "title": "The Miles We Go",
-    "src": "/art/the-miles-we-go.png",
-    "width": 1828,
-    "height": 1421
+    "src": "/art-previews/the-miles-we-go.webp",
+    "width": 1280,
+    "height": 995
   },
   {
     "id": "theres-a-flash-of-light-in-the-night",
     "title": "There's a Flash of Light in the Night",
-    "src": "/art/theres-a-flash-of-light-in-the-night.png",
-    "width": 1578,
-    "height": 1974
+    "src": "/art-previews/theres-a-flash-of-light-in-the-night.webp",
+    "width": 1023,
+    "height": 1280
   },
   {
     "id": "trees-along-the-road",
     "title": "Trees Along the Road",
-    "src": "/art/trees-along-the-road.png",
-    "width": 2944,
-    "height": 2214
+    "src": "/art-previews/trees-along-the-road.webp",
+    "width": 1280,
+    "height": 963
   },
   {
     "id": "up-through-the-trees",
     "title": "Up through the Trees",
-    "src": "/art/up-through-the-trees.png",
-    "width": 1397,
-    "height": 1052
+    "src": "/art-previews/up-through-the-trees.webp",
+    "width": 1280,
+    "height": 964
   },
   {
     "id": "vineyard",
     "title": "Vineyard",
-    "src": "/art/vineyard.png",
+    "src": "/art-previews/vineyard.webp",
     "width": 753,
     "height": 590
+  },
+  {
+    "id": "waterfall",
+    "title": "Waterfall",
+    "src": "/art-previews/waterfall.webp",
+    "width": 794,
+    "height": 1044
+  },
+  {
+    "id": "winning-the-battle",
+    "title": "Winning the Battle",
+    "src": "/art-previews/winning-the-battle.webp",
+    "width": 794,
+    "height": 649
   }
 ]

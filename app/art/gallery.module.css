@@ -4,6 +4,7 @@
 .intro h1 { font-size: 52px; margin-bottom: 18px; }
 .intro p:last-child { margin-bottom: 0; color: #565e60; }
 .count { color: #606567; font-size: 15px; white-space: nowrap; }
+.copyright { margin-top: 40px !important; color: #606567; font-size: 14px; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px 28px; }
 .work { margin: 0; min-width: 0; }
 .thumbnail { display: block; position: relative; width: 100%; aspect-ratio: 4 / 3; border: 0; padding: 16px; background: #f2f4f3; cursor: pointer; }
@@ -24,7 +25,6 @@
 .viewerFooter { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
 .viewerNavigation { display: flex; align-items: center; gap: 16px; }
 .viewerNavigation span { min-width: 66px; text-align: center; font-size: 15px; }
-.originalLink { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   .page .main { padding: 0 22px 50px !important; }
@@ -39,5 +39,5 @@
   .viewerFooter { gap: 10px; flex-wrap: wrap; }
   .viewerNavigation { gap: 8px; }
   .viewerNavigation span { min-width: 50px; }
-  .originalLink { font-size: 14px; }
 }
+@media print { .grid, .dialog { display: none !important; } }

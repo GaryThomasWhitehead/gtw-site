@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import { ChevronLeft, ChevronRight, ExternalLink, Maximize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import ArtPreviewImage from "@/components/ArtPreviewImage";
 import artworks from "./artworks.json";
 import styles from "./gallery.module.css";
 
@@ -35,7 +35,7 @@ export default function ArtGallery() {
         {artworks.map((item, index) => (
           <figure className={styles.work} key={item.id}>
             <button className={styles.thumbnail} type="button" aria-label={`View ${item.title}`} onClick={() => setSelected(index)}>
-              <Image src={item.src} alt={`${item.title}, artwork by Gary Thomas Whitehead`} fill sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 400px" priority={index < 3} />
+              <ArtPreviewImage src={item.src} alt={`${item.title}, artwork by Gary Thomas Whitehead`} fill sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 400px" priority={index < 3} />
               <span className={styles.expand} aria-hidden="true"><Maximize2 size={18} /></span>
             </button>
             <figcaption>{item.title}</figcaption>
@@ -53,7 +53,7 @@ export default function ArtGallery() {
               <button className={styles.iconButton} type="button" aria-label="Close artwork" title="Close artwork" onClick={close}><X size={24} /></button>
             </div>
             <div className={styles.largeImage}>
-              <Image key={artwork.id} src={artwork.src} alt={`${artwork.title}, artwork by Gary Thomas Whitehead`} fill sizes="(max-width: 700px) 95vw, 1200px" loading="eager" />
+              <ArtPreviewImage key={artwork.id} src={artwork.src} alt={`${artwork.title}, artwork by Gary Thomas Whitehead`} fill sizes="(max-width: 700px) 95vw, 1200px" loading="eager" />
             </div>
             <div className={styles.viewerFooter}>
               <div className={styles.viewerNavigation}>
@@ -61,7 +61,6 @@ export default function ArtGallery() {
                 <span aria-live="polite">{selected! + 1} / {artworks.length}</span>
                 <button className={styles.iconButton} type="button" aria-label="Next artwork" title="Next artwork" onClick={() => move(1)}><ChevronRight size={24} /></button>
               </div>
-              <a className={styles.originalLink} href={artwork.src} target="_blank" rel="noopener noreferrer">View original<ExternalLink size={16} aria-hidden="true" /></a>
             </div>
           </div>
         )}
