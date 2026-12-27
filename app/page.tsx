@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Mail, Play } from "lucide-react";
 import PayPalDonation from "@/components/PayPalDonation";
+import ArtPreviewImage from "@/components/ArtPreviewImage";
 import styles from "./home.module.css";
 import artworks from "./art/artworks.json";
 
@@ -63,7 +63,7 @@ export default function Home() {
       </header>
       <main id="main">
         <section className={styles.hero} id="home" aria-labelledby="title">
-          <img className={styles.heroImage} src="/new.jpg" alt="" fetchPriority="high" />
+          <ArtPreviewImage className={styles.heroImage} src="/art-previews/homepage-landscape.webp" alt="" fill sizes="100vw" priority />
           <div className={styles.heroContent}>
             <p className={styles.eyebrow}>Original songs / Books / Art</p>
             <h1 id="title">Gary Thomas<br />Whitehead</h1>
@@ -117,7 +117,7 @@ export default function Home() {
           <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>Selected paintings</p><h2 id="art-title">Another way of seeing.</h2></div><Link className={styles.textLink} href="/art">View all {artworks.length} artworks</Link></div>
           <div className={styles.artGrid}>
             {artworks.filter(artwork => ["up-through-the-trees", "flaming"].includes(artwork.id)).map(artwork => (
-              <figure key={artwork.id}><Link href="/art"><Image src={artwork.src} width={artwork.width} height={artwork.height} sizes="(max-width: 760px) 100vw, 560px" alt={`${artwork.title}, artwork by Gary Thomas Whitehead`} /></Link><figcaption>{artwork.title}</figcaption></figure>
+              <figure key={artwork.id}><Link href="/art"><ArtPreviewImage src={artwork.src} width={artwork.width} height={artwork.height} sizes="(max-width: 760px) 100vw, 560px" alt={`${artwork.title}, artwork by Gary Thomas Whitehead`} /></Link><figcaption>{artwork.title}</figcaption></figure>
             ))}
           </div>
         </section>

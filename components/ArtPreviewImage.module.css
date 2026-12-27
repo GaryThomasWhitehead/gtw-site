@@ -1,0 +1,2 @@
+.protectedImage { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media print { .protectedImage { visibility: hidden !important; } }
