@@ -2,6 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const sharp = require('sharp');
+const excludedArtworkIds = new Set(require('../app/art/excluded-artworks.json'));
 
 const repo = path.resolve(__dirname, '..');
 const sourceDirectory = process.argv[2];
@@ -65,6 +66,7 @@ async function createPreview(input, output) {
     let version = 1;
     while (usedIds.has(id)) id = `${baseId}-${++version}`;
     usedIds.add(id);
+    if (excludedArtworkIds.has(id)) continue;
     const src = `/art-previews/${id}.webp`;
     const info = await createPreview(path.join(sourceDirectory, filename), path.join(repo, 'public', src));
     artworks.push({ id, title: version === 1 ? title : `${title} (${version})`, src, width: info.width, height: info.height });
