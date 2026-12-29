@@ -279,6 +279,7 @@
                             Need to Return
                         </label>
                     </div>
+                    <label class="flex items-center gap-3 mt-3 font-semibold"><input id="need-proposal" type="checkbox" /> Need Proposal (notify management)</label>
                 </fieldset>
             </div>
             <!-- Start Inspection Buttons -->
@@ -490,6 +491,8 @@
         const facilityLocationLock = document.getElementById('facility-location-lock');
         const unlockFacilityLocationsBtn = document.getElementById('unlock-facility-locations');
         const workflowStatusInputs = Array.from(document.querySelectorAll('input[name="workflow-status"]'));
+        const needProposal = document.getElementById('need-proposal');
+        needProposal.addEventListener('change', () => saveState());
         const workArrangementInputs = Array.from(document.querySelectorAll('input[name="work-arrangement"]'));
         const teamMembersInput = document.getElementById('team-members-input');
         const teamMembersGroup = document.getElementById('team-members-group');
@@ -1840,6 +1843,7 @@
                                     category: reportCategory,
                                     reportTypeLabel: reportType.label + (suffix ? ' Part ' + suffix.trim().replace('-', '').trim() : ''),
                                     workflowStatus: selectedWorkflowStatus(),
+                                    needProposal: needProposal.checked,
                                     filename: partFilename,
                                     pdfBase64,
                                     completedAt: new Date().toISOString()
@@ -1861,6 +1865,8 @@
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ report: {
+                            id: reportId,
+                            needProposal: needProposal.checked,
                             technician: techName,
                             reportDate: dateVal,
                             facilityAddress: facilityAddr,
@@ -1886,6 +1892,8 @@
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ report: {
+                            id: reportId,
+                            needProposal: needProposal.checked,
                             technician: techName,
                             reportDate: dateVal,
                             facilityAddress: facilityAddr,
@@ -1965,6 +1973,7 @@
             updateTeamFields();
             updateJobTypeFields();
             setWorkflowStatus('complete');
+            needProposal.checked = false;
             reportSupportingFiles = [];
             reportSupportingFilesInput.value = '';
             reportSupportingFileList.textContent = 'All job-report types accept up to 5 files, 4 MB each: PDF, pictures, Word, Excel, CSV, or text.';
@@ -2025,6 +2034,7 @@
                 workArrangement: selectedWorkArrangement(),
                 teamMembers: teamMembersInput.value,
                 workflowStatus: selectedWorkflowStatus(),
+                needProposal: needProposal.checked,
                 reportCategory,
                 reportId,
                 inspectionStarted: !inspectionSection.classList.contains('hidden'),
@@ -2061,6 +2071,7 @@
                 teamMembersInput.value = state.teamMembers || '';
                 updateTeamFields();
                 setWorkflowStatus(state.workflowStatus || 'complete');
+                needProposal.checked = state.needProposal === true;
                 reportId = state.reportId || reportId;
 
                 if (state.inspectionStarted) {

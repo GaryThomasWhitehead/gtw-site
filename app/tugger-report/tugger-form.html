@@ -253,6 +253,7 @@
                             Need to Return
                         </label>
                     </div>
+                    <label class="flex items-center gap-3 mt-3 font-semibold"><input id="need-proposal" type="checkbox" /> Need Proposal (notify management)</label>
                 </fieldset>
             </div>
             <button data-id="38" id="start-inspection-btn-b1" class="mt-6 w-full bg-navy-500 hover:bg-navy-600 text-white font-bold text-base rounded-xl py-3.5 transition-colors flex items-center justify-center gap-2 min-h-[48px] no-print">
@@ -349,6 +350,8 @@
         const facilityLocationLock = document.getElementById('tugger-facility-location-lock');
         const unlockFacilityLocationsBtn = document.getElementById('tugger-unlock-facility-locations');
         const workflowStatusInputs = Array.from(document.querySelectorAll('input[name="workflow-status"]'));
+        const needProposal = document.getElementById('need-proposal');
+        needProposal.addEventListener('change', () => saveState());
         const workArrangementInputs = Array.from(document.querySelectorAll('input[name="work-arrangement"]'));
         const teamMembersEl = document.getElementById('tugger-team-members');
         const teamMembersGroup = document.getElementById('tugger-team-members-group');
@@ -535,6 +538,7 @@
             state.header.workArrangement = selectedWorkArrangement();
             state.header.teamMembers = teamMembersEl.value;
             state.workflowStatus = selectedWorkflowStatus();
+            state.needProposal = needProposal.checked;
 
             state.items = [];
             document.querySelectorAll('.item-card').forEach((card, idx) => {
@@ -840,6 +844,7 @@
                 updateTeamFields();
                 updateJobTypeFields();
                 setWorkflowStatus('complete');
+                needProposal.checked = false;
                 itemsContainer.innerHTML = '';
                 inspectionSection.classList.add('hidden');
                 actionBar.classList.add('hidden');
@@ -1248,7 +1253,7 @@
                     manufacturer: item.manufacturer || '',
                     serialNumber: item.serialNum || ''
                 })),
-                category: 'tugger', reportTypeLabel: 'Tugger Repairs & Maintenance Report', workflowStatus: selectedWorkflowStatus(), filename,
+                category: 'tugger', reportTypeLabel: 'Tugger Repairs & Maintenance Report', workflowStatus: selectedWorkflowStatus(), needProposal: needProposal.checked, filename,
                 completedAt: new Date().toISOString()
             };
             const savedParts = [];
@@ -1310,6 +1315,7 @@
             teamMembersEl.value = state.header.teamMembers || '';
             updateTeamFields();
             setWorkflowStatus(state.workflowStatus || 'complete');
+            needProposal.checked = state.needProposal === true;
 
             if (state.inspectionStarted) {
                 inspectionSection.classList.remove('hidden');

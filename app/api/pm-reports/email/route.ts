@@ -57,6 +57,23 @@ export async function POST(request: NextRequest) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) return NextResponse.json({ error: result?.message || "Email provider rejected the message" }, { status: response.status });
+    if (report.needProposal === true) {
+      const reportId = String(report.id || "");
+      const proposalResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          ...(/^[a-z0-9_-]{1,120}$/i.test(reportId) ? { "Idempotency-Key": `pm-need-proposal/${reportId}` } : {}),
+        },
+        body: JSON.stringify({
+          from, to: RECIPIENTS,
+          subject: `Proposal Needed - ${facilityId} - ${trackingNumber}`,
+          html: `<p>A technician marked <strong>Need Proposal</strong>. Please review the saved job report and prepare a proposal.</p><p><strong>Facility/Customer:</strong> ${facilityId}<br><strong>Tracking:</strong> ${trackingNumber}<br><strong>Technician:</strong> ${authenticatedTechnicianName}<br><strong>Date:</strong> ${clean(report.reportDate) || "Not entered"}</p><p><a href="https://garythomaswhitehead.com/pm-reports">Open Completed Reports</a></p>`,
+        }),
+      });
+      if (!proposalResponse.ok) return NextResponse.json({ error: "The normal report email was sent, but the management proposal alert could not be sent." }, { status: 502 });
+    }
     return NextResponse.json({ ok: true, id: result?.id });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Unexpected email error" }, { status: 500 });
