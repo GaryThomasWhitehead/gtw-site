@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="/job-report-photos.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Frontline Facility PM Form</title>
@@ -220,7 +220,7 @@
                 </fieldset>
                 <div class="md:col-span-2 no-print rounded-xl border border-field-border bg-field-bg p-4">
                     <label for="report-supporting-files" class="block text-sm font-semibold text-navy-700 mb-2">Upload PDF or Supporting Files <span class="text-navy-300 font-normal">(optional)</span></label>
-                    <input id="report-supporting-files" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" class="block w-full text-sm" />
+                    <input id="report-supporting-files" type="file" multiple accept="image/*,.heic,.heif,.jfif,.avif,.webp,.bmp,.tif,.tiff,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" class="block w-full text-sm" />
                     <p id="report-supporting-file-list" class="mt-2 text-xs text-navy-400">All job-report types accept up to 5 files, 4 MB each: PDF, pictures, Word, Excel, CSV, or text.</p>
                 </div>
                 <div id="team-members-group" class="md:col-span-2 hidden">
@@ -411,10 +411,10 @@
             <div data-id="94" class="mb-3">
                 <label data-id="95" class="block text-xs font-medium text-navy-400 mb-1.5">Photo Evidence <span class="photo-limit-copy font-normal">(1 picture per PM task)</span></label>
                 <div data-id="96" class="photo-area flex items-center gap-3 flex-wrap">
-                    <label class="no-print cursor-pointer h-11 px-4 bg-field-bg border border-field-border border-dashed rounded-xl text-sm font-medium text-navy-500 flex items-center gap-2">📷 Take Photo<input type="file" accept="image/*" capture="environment" class="photo-camera-input hidden" /></label>
+                    <label class="no-print cursor-pointer h-11 px-4 bg-field-bg border border-field-border border-dashed rounded-xl text-sm font-medium text-navy-500 flex items-center gap-2">📷 Take Photo<input type="file" accept="image/*,.heic,.heif,.jfif,.avif,.webp,.bmp,.tif,.tiff" capture="environment" class="photo-camera-input hidden" /></label>
                     <label data-id="97" class="photo-upload-label no-print cursor-pointer h-11 px-4 bg-field-bg hover:bg-navy-100 border border-field-border border-dashed rounded-xl text-sm font-medium text-navy-500 transition-colors flex items-center gap-2 min-w-[44px]">
                         <span data-id="98" class="text-base">🖼</span> <span class="photo-upload-copy">Upload Photo (1 per PM task)</span>
-                        <input data-id="99" type="file" accept="image/*" multiple class="photo-input hidden" />
+                        <input data-id="99" type="file" accept="image/*,.heic,.heif,.jfif,.avif,.webp,.bmp,.tif,.tiff" multiple class="photo-input hidden" />
                     </label>
                     <div data-id="100" class="photo-preview grid grid-cols-2 sm:grid-cols-4 gap-2 w-full"></div>
                 </div>
@@ -545,16 +545,14 @@
         async function uploadSupportingFiles(savedReportId, trackingNumber) {
             const preparedFiles = [];
             for (const file of reportSupportingFiles) {
-                if (file.size <= 3750000) {
+                if (window.frontlineReportPhotos.isPhoto(file)) {
+                    preparedFiles.push(await window.frontlineReportPhotos.asAttachment(file));
+                } else if (file.size <= 3750000) {
                     preparedFiles.push(file);
                 } else if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
                     const pieces = await splitPdfForSafeUpload(file, 3500000);
                     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
                     pieces.forEach((piece, index) => preparedFiles.push(new File([piece], file.name.replace(/\.pdf$/i, '') + ' - ' + (alphabet[index] || String(index + 1)) + '.pdf', { type: 'application/pdf' })));
-                } else if (file.type.startsWith('image/')) {
-                    const optimized = await optimizeUploadedPhoto(file);
-                    const blob = await (await fetch(optimized)).blob();
-                    preparedFiles.push(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
                 } else {
                     throw new Error('ATTACH_FAILED:' + file.name + ' is larger than 4 MB. Large PDFs and pictures are split or compressed automatically; this file type must be reduced first.');
                 }
@@ -1221,7 +1219,10 @@
                     input.value = '';
                     return;
                 }
-                Promise.all(selected.map(file => optimizeUploadedPhoto(file))).then(photos => {
+                Promise.allSettled(selected.map(file => optimizeUploadedPhoto(file))).then(results => {
+                    const photos = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+                    const failure = results.find(result => result.status === 'rejected');
+                    if (failure) showToast(failure.reason.message || 'A photo could not be opened.', 'error');
                     photoDataStore[id] = current.concat(photos);
                     photoDescriptionStore[id] = (photoDescriptionStore[id] || []).concat(photos.map(() => ''));
                     renderPhotoPreviews(); saveState();
@@ -1466,12 +1467,7 @@
         }
 
         function optimizeUploadedPhoto(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => makeHighResolutionSquare(reader.result).then(resolve).catch(reject);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
+            return window.frontlineReportPhotos.convert(file);
         }
 
         function openPhotoDraftDb() {

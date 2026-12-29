@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="/job-report-photos.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Frontline Tugger Repairs & Maintenance Form</title>
@@ -204,7 +204,7 @@
                 </fieldset>
                 <div class="md:col-span-2 no-print rounded-xl border border-slate_alt-200 bg-slate_alt-50 p-4">
                     <label for="tugger-supporting-files" class="block text-xs font-semibold text-slate_alt-600 uppercase tracking-wide mb-2">Upload PDF or Supporting Files (optional)</label>
-                    <input id="tugger-supporting-files" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" class="block w-full text-sm" />
+                    <input id="tugger-supporting-files" type="file" multiple accept="image/*,.heic,.heif,.jfif,.avif,.webp,.bmp,.tif,.tiff,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" class="block w-full text-sm" />
                     <p id="tugger-supporting-file-list" class="mt-2 text-xs text-slate_alt-500">Up to 5 files, 3.5 MB each: PDF, pictures, Word, Excel, CSV, or text.</p>
                 </div>
                 <div id="tugger-team-members-group" class="md:col-span-2 hidden">
@@ -377,7 +377,8 @@
         });
 
         async function uploadSupportingFiles(savedReportId, trackingNumber) {
-            for (const file of supportingFiles) {
+            for (const selected of supportingFiles) {
+                const file = await window.frontlineReportPhotos.asAttachment(selected);
                 if (file.size > 3750000) throw new Error('ATTACH_FAILED:' + file.name + ' is larger than 3.5 MB.');
                 const form = new FormData();
                 form.set('reportId', savedReportId);
@@ -590,19 +591,14 @@
                     <button type="button" class="photo-btn ${kind}-camera-btn">📷 Take Photo</button>
                     <button type="button" class="photo-btn ${kind}-library-btn">🖼 Upload Photos</button>
                 </div>
-                <input type="file" accept="image/*" capture="environment" class="hidden ${kind}-camera-input" />
-                <input type="file" accept="image/*" multiple class="hidden ${kind}-library-input" />
+                <input type="file" accept="image/*,.heic,.heif,.jfif,.avif,.webp,.bmp,.tif,.tiff" capture="environment" class="hidden ${kind}-camera-input" />
+                <input type="file" accept="image/*,.heic,.heif,.jfif,.avif,.webp,.bmp,.tif,.tiff" multiple class="hidden ${kind}-library-input" />
                 <div class="${kind}-photo-gallery grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
             </div>`;
         }
 
         function fileToOptimizedPhoto(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => optimizePhotoData(reader.result).then(resolve).catch(reject);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
+            return window.frontlineReportPhotos.convert(file, 720, 0.50);
         }
 
         // ─── Create Item Card ───
@@ -683,7 +679,10 @@
                 const available = MAX_PHOTOS_PER_SECTION - photos.length;
                 const files = Array.from(fileList || []).slice(0, available);
                 if (!files.length) { showToast('Maximum ' + MAX_PHOTOS_PER_SECTION + ' ' + kind + ' photos reached', 'warning'); return; }
-                Promise.all(files.map(file => fileToOptimizedPhoto(file))).then(newPhotos => {
+                Promise.allSettled(files.map(file => fileToOptimizedPhoto(file))).then(results => {
+                    const newPhotos = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+                    const failure = results.find(result => result.status === 'rejected');
+                    if (failure) showToast(failure.reason.message || 'A photo could not be opened.', 'error');
                     const descriptions = kind === 'before' ? card._beforePhotoDescriptions : card._afterPhotoDescriptions;
                     photos.push(...newPhotos); descriptions.push(...newPhotos.map(() => '')); renderPhotoGallery(kind); saveState();
                     if ((fileList || []).length > available) showToast('Only ' + available + ' photos were added. Maximum is ' + MAX_PHOTOS_PER_SECTION + '.', 'warning');
