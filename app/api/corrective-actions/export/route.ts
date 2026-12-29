@@ -4,8 +4,9 @@ import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import JSZip from "jszip";
+import { PDFDocument, PDFRawStream, PDFRef, PDFName } from "pdf-lib";
 import { hasFedExTrackerAccess } from "@/lib/fedexTrackerAuth";
-import { downloadReportAttachment } from "@/lib/pmReportPdfStorage";
+import { downloadReportAttachment, downloadReportPdf } from "@/lib/pmReportPdfStorage";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -44,6 +45,8 @@ type Attachment = {
 };
 
 type StoredReport = {
+  pdfStoragePath?: string;
+  pdfBase64?: string;
   id?: string;
   reportPart?: number;
   reportPartCount?: number;
@@ -54,6 +57,28 @@ type StoredReport = {
     needsCorrection?: boolean;
   }>;
 };
+
+const verifiedReportId = "27492e6e-4b32-4ae6-b29f-d90791ede2da";
+const verifiedPhotoObjects: Record<string, number[]> = {
+  "pf5-1 and 3": [35,36,37],
+  "t155 inbound flex belt": [38,39],
+};
+
+async function verifiedLegacyPhotos() {
+  const report = await reportDataForId(verifiedReportId);
+  const { url, key } = config();
+  const bytes = report?.pdfStoragePath ? await downloadReportPdf(url, key, report.pdfStoragePath) : report?.pdfBase64 ? Buffer.from(report.pdfBase64, "base64") : null;
+  // Never apply a reviewed object mapping to a changed PDF.
+  if (!bytes || createHash("sha256").update(bytes).digest("hex") !== "9066fc2eca990a374ddb06625976096505045e8236dc6014306880ace2e38be0") return new Map<number, Attachment>();
+  const pdf = await PDFDocument.load(bytes);
+  const photos = new Map<number, Attachment>();
+  for (const number of Object.values(verifiedPhotoObjects).flat()) {
+    const stream = pdf.context.lookup(PDFRef.of(number));
+    if (!(stream instanceof PDFRawStream) || String(stream.dict.get(PDFName.of("Subtype"))) !== "/Image" || String(stream.dict.get(PDFName.of("Filter"))) !== "/DCTDecode") continue;
+    photos.set(number, {id:`${verifiedReportId}-jpeg-${number}`, reportId:verifiedReportId,filename:`Corrective photo ${number - 34}.jpg`,description:"",contentType:"image/jpeg",base64:Buffer.from(stream.contents).toString("base64")});
+  }
+  return photos;
+}
 
 function config() {
   return {
@@ -198,17 +223,7 @@ export async function POST(request: NextRequest) {
   if (!actions.length) return NextResponse.json({ error: "There are no corrective-action lines to export." }, { status: 400 });
   const parts = (Array.isArray(body?.parts) ? body.parts : []).slice(0, actions.length);
 
-  const reportSections: ExportReportSection[] = (Array.isArray(body?.reportSections) ? body.reportSections : []).map((item: Record<string, unknown>) => ({
-    id: safe(item.id, 120),
-    facilityId: safe(item.facilityId, 120),
-    trackingNumber: safe(item.trackingNumber, 120),
-    reportDate: safe(item.reportDate, 80),
-    reportPart: Math.max(0, Number(item.reportPart || 0)),
-  })).filter((item: ExportReportSection) => item.id);
-  const reportIds = [...new Set([
-    ...reportSections.map((report) => report.id),
-    ...actions.flatMap((action) => [action.reportId, ...action.candidateReportIds]),
-  ])];
+  const reportIds = [...new Set(actions.flatMap(action => [action.reportId, ...action.candidateReportIds]))];
   const attachmentsByReport = new Map<string, Attachment[]>();
   for (let offset = 0; offset < reportIds.length; offset += 4) {
     const batch = reportIds.slice(offset, offset + 4);
@@ -218,13 +233,16 @@ export async function POST(request: NextRequest) {
   const requestedAttachmentIds = [...new Set(actions.flatMap((action) => action.attachmentIds))];
   const explicitAttachments = await attachmentsForIds(requestedAttachmentIds);
   const explicitAttachmentsById = new Map(explicitAttachments.map((attachment) => [attachment.id, attachment]));
+  const legacyPhotos = reportIds.includes(verifiedReportId) ? await verifiedLegacyPhotos().catch(() => new Map<number, Attachment>()) : new Map<number, Attachment>();
   const matchedPhotosByAction = new Map<ExportAction, Attachment[]>(actions.map((action) => {
     const candidateIds = [...new Set([action.reportId, ...action.candidateReportIds])];
     const explicitlyLinked = action.attachmentIds.map((id) => explicitAttachmentsById.get(id)).filter((item): item is Attachment & { base64: string } => Boolean(item));
     const candidateAttachments = [...new Map([
       ...candidateIds.flatMap((reportId) => attachmentsByReport.get(reportId) || []),
     ].map((attachment) => [attachmentContentKey(attachment), attachment] as const)).values()];
-    return [action, explicitlyLinked.length ? explicitlyLinked : matchPhotos(action, candidateAttachments)] as const;
+    const reviewedObjects = candidateIds.includes(verifiedReportId) && action.trackingNumber === "361329466" ? verifiedPhotoObjects[action.assetTag.toLowerCase()] : undefined;
+    const reviewed = reviewedObjects?.map(number => legacyPhotos.get(number)).filter((photo): photo is Attachment => Boolean(photo)) ?? [];
+    return [action, reviewed.length ? reviewed : explicitlyLinked.length ? explicitlyLinked : matchPhotos(action, candidateAttachments)] as const;
   }));
 
   const templatePath = path.join(process.cwd(), "public", "templates", "FXG Correctives and Parts Runtime.xlsx");
@@ -296,8 +314,6 @@ export async function POST(request: NextRequest) {
   });
 
   const photoLocations = new Map<string, string>();
-  const reportLabels = new Map<string, string>();
-  const reportLocations = new Map<string, string>();
   let photoRow = 3;
   const ensureFullPhoto = (attachment: Attachment, action: ExportAction) => {
     const existing = photoLocations.get(attachment.id);
@@ -317,68 +333,6 @@ export async function POST(request: NextRequest) {
     return address;
   };
 
-  const reportsSheet = workbook.addWorksheet("Job Reports", { properties: { tabColor: { argb: "FF1468A5" } } });
-  reportsSheet.getColumn("A").width = 10;
-  reportsSheet.getColumn("B").width = 38;
-  reportsSheet.getColumn("C").width = 95;
-  reportsSheet.getColumn("D").width = 18;
-  reportsSheet.getCell("A1").value = "JOB REPORT SECTIONS";
-  reportsSheet.mergeCells("A1:D1");
-  reportsSheet.getCell("A1").font = { bold: true, size: 18, color: { argb: "FFFFFFFF" } };
-  reportsSheet.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0C3B62" } };
-  reportsSheet.getRow(1).height = 26;
-  const listedReports = reportSections.length ? [...reportSections].sort((a, b) => a.reportPart - b.reportPart) : reportIds.map((reportId) => {
-    const action = actions.find((item) => item.reportId === reportId || item.candidateReportIds.includes(reportId));
-    return { id: reportId, facilityId: action?.facilityId || "", trackingNumber: action?.trackingNumber || "", reportDate: action?.reportDate || "", reportPart: 0 };
-  });
-  listedReports.forEach((report, reportIndex) => {
-    reportLabels.set(report.id, report.trackingNumber || `Job report section ${report.reportPart || reportIndex + 1}`);
-  });
-  const storedReports = new Map(await Promise.all(listedReports.map(async (report) => [report.id, await reportDataForId(report.id)] as const)));
-  let reportRow = 3;
-  for (const [reportIndex, report] of listedReports.entries()) {
-    const reportLabel = report.trackingNumber || `Job report section ${report.reportPart || reportIndex + 1}`;
-    const address = `A${reportRow}`;
-    reportLocations.set(report.id, address);
-    reportsSheet.getCell(address).value = `${report.facilityId || "Facility"} · Job report ${reportLabel} · ${report.reportDate || ""}`;
-    reportsSheet.getCell(address).font = { bold: true, size: 14, color: { argb: "FF0C3B62" } };
-    reportsSheet.mergeCells(`A${reportRow}:D${reportRow}`);
-    reportsSheet.getRow(reportRow).height = 24;
-    ["Item", "Unit / Task", "Description of Findings", "Correction Needed"].forEach((label, index) => {
-      const cell = reportsSheet.getCell(reportRow + 1, index + 1);
-      cell.value = label;
-      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF7B219F" } };
-      cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-    });
-    const savedReport = storedReports.get(report.id);
-    const allItems = savedReport?.items || [];
-    const sectionIndex = Math.max(0, Number(savedReport?.reportPart || report.reportPart || reportIndex + 1) - 1);
-    const items = allItems.length > 5 ? allItems.slice(sectionIndex * 5, sectionIndex * 5 + 5) : allItems;
-    if (!items.length) {
-      reportsSheet.mergeCells(`A${reportRow + 2}:D${reportRow + 2}`);
-      reportsSheet.getCell(`A${reportRow + 2}`).value = "No saved task details were found for this section.";
-      reportRow += 4;
-      continue;
-    }
-    items.forEach((item, itemIndex) => {
-      const row = reportRow + 2 + itemIndex;
-      reportsSheet.getCell(`A${row}`).value = itemIndex + 1 + reportIndex * 5;
-      reportsSheet.getCell(`B${row}`).value = safe(item.unitId || "Task", 250);
-      reportsSheet.getCell(`C${row}`).value = safe(item.description || "No description entered", 1500);
-      reportsSheet.getCell(`D${row}`).value = item.needsCorrection ? "Yes" : "No";
-      const fill = { type: "pattern" as const, pattern: "solid" as const, fgColor: { argb: itemIndex % 2 ? "FFF4E9FA" : "FFFFFFFF" } };
-      for (let column = 1; column <= 4; column += 1) {
-        const cell = reportsSheet.getCell(row, column);
-        cell.fill = fill;
-        cell.alignment = { vertical: "top", wrapText: true };
-        cell.border = { bottom: { style: "thin", color: { argb: "FFD4C0E0" } } };
-      }
-      reportsSheet.getRow(row).height = Math.max(34, Math.min(90, wrappedLineCount(String(item.description || ""), 70) * 16 + 8));
-    });
-    reportRow += items.length + 4;
-  }
-  reportsSheet.views = [{ state: "frozen", ySplit: 1, zoomScale: 85, zoomScaleNormal: 85, showGridLines: false }];
 
   actions.forEach((action, index) => {
     const rowNumber = index + 6;
@@ -396,19 +350,13 @@ export async function POST(request: NextRequest) {
     const rowFill = { type: "pattern" as const, pattern: "solid" as const, fgColor: { argb: rowNumber % 2 === 0 ? "FFFFFFFF" : "FFEAD3F8" } };
     for (const column of ["H", "I", "J", "K", "L"]) setCellFill(`${column}${rowNumber}`, rowFill);
     for (const column of ["H", "I", "J", "K", "L"]) sheet.getCell(`${column}${rowNumber}`).alignment = { vertical: "middle", wrapText: true };
-    const candidateIds = [...new Set([action.reportId, ...action.candidateReportIds])];
     const matched = matchedPhotosByAction.get(action) || [];
     if (!matched.length) {
-      const reportLabel = reportLabels.get(action.reportId) || candidateIds.map((id) => reportLabels.get(id)).find(Boolean);
-      const reportId = reportLocations.has(action.reportId) ? action.reportId : candidateIds.find((id) => reportLocations.has(id));
-      const reportAddress = reportId ? reportLocations.get(reportId) : "";
-      sheet.getCell(`L${rowNumber}`).value = reportLabel && reportAddress
-        ? internalSheetLink("Job Reports", reportAddress, `Open job report ${reportLabel}`)
-        : "Job report unavailable";
-      sheet.getCell(`L${rowNumber}`).font = { ...sheet.getCell(`L${rowNumber}`).font, bold: true, size: 9 };
+      sheet.getCell(`L${rowNumber}`).value = "Photo needs review";
+      sheet.getCell(`L${rowNumber}`).font = { bold: true, size: 9 };
       return;
     }
-    const firstPhotoAddress = ensureFullPhoto(matched[0], action);
+    const firstPhotoAddress = matched.map(attachment => ensureFullPhoto(attachment, action))[0];
     sheet.getCell(`L${rowNumber}`).value = internalSheetLink("Photos", firstPhotoAddress, `Open ${matched.length} full-size photo${matched.length === 1 ? "" : "s"}`);
     sheet.getCell(`L${rowNumber}`).font = { bold: true, size: 9 };
     matched.slice(0, 2).forEach((attachment, photoIndex) => {
